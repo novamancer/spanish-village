@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no">
 <title>Spanish Village</title>
-<meta name="description" content="A cozy phone game for learning Spanish words. You build a little Spanish village word by word: each word you learn arrives in the village, and things wear down over time until you mend them by writing or picking their name.">
+<meta name="description" content="A cozy phone game for learning Spanish words. You build a little Mexican pueblo word by word: each word you learn arrives in the village, and things wear down over time until you mend them by writing or picking their name.">
 <meta name="theme-color" content="#fdf3e1">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
@@ -34,7 +34,7 @@ header h1{flex:1;font-size:17px;margin:0;text-align:center;color:var(--soft);fon
 #stagewrap{flex:1;position:relative;min-height:0}
 #stage{position:absolute;inset:0;overflow-x:auto;overflow-y:hidden;scrollbar-width:none;-webkit-overflow-scrolling:touch}
 #stage::-webkit-scrollbar{display:none}
-#village{display:block;height:100%;width:auto;aspect-ratio:1200/720;min-width:100%}
+#village{display:block;height:100%;width:auto;aspect-ratio:1500/720;min-width:100%}
 footer{padding:8px 14px 12px;display:flex;flex-direction:column;gap:8px}
 #status{text-align:center;font-size:15px;color:var(--soft);min-height:22px}
 #status.due{color:var(--accent);font-weight:700;cursor:pointer}
@@ -149,7 +149,7 @@ textarea{width:100%;min-height:90px;font:14px/1.3 ui-monospace,monospace;border:
     <button class="iconbtn" id="menuBtn" aria-label="Settings"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#5b4636" stroke-width="2.6" stroke-linecap="round"><path d="M4 7h16M4 12h16M4 17h16"/></svg></button>
   </header>
   <div id="stagewrap">
-    <div id="stage"><svg id="village" viewBox="0 -160 1200 720" preserveAspectRatio="xMidYMax slice" aria-label="Your village"></svg></div>
+    <div id="stage"><svg id="village" viewBox="0 -160 1500 720" preserveAspectRatio="xMidYMax slice" aria-label="Your village"></svg></div>
   </div>
   <footer>
     <div id="status"></div>
@@ -170,14 +170,17 @@ const $ = id => document.getElementById(id);
    The starter set. Each word manifests one thing in the village. More words, places and people come later.
    es: the word as it is written, with its article; en: English (shown only until the word is learned). */
 const WORDS = [
-  {id:'sol',   es:'el sol',   en:'the sun',   arrive:'The sun rises over the village.',            arriveEs:'¡Buenos días!'},
-  {id:'casa',  es:'la casa',  en:'the house', arrive:'A little white house moves in.',              arriveEs:'¡Bienvenidos a casa!'},
-  {id:'arbol', es:'el árbol', en:'the tree',  arrive:'An olive tree grows in the plaza.',           arriveEs:'¡Qué árbol tan bonito!'},
-  {id:'agua',  es:'el agua',  en:'the water', arrive:'Water fills the fountain in the plaza.',      arriveEs:'¡Agua fresca!'},
-  {id:'flor',  es:'la flor',  en:'the flower',arrive:'Red flowers bloom in a pot by the door.',     arriveEs:'¡Qué flor tan bonita!'},
-  {id:'perro', es:'el perro', en:'the dog',   arrive:'A friendly dog trots into the plaza.',        arriveEs:'¡Guau, guau!'},
-  {id:'gato',  es:'el gato',  en:'the cat',   arrive:'A cat curls up on the wall.',                 arriveEs:'¡Miau!'},
-  {id:'luna',  es:'la luna',  en:'the moon',  arrive:'The moon comes out over the rooftops.',       arriveEs:'¡Buenas noches, luna!'},
+  {id:'sol',      es:'el sol',       en:'the sun',    arrive:'The sun rises over the pueblo.',              arriveEs:'¡Buenos días!'},
+  {id:'casa',     es:'la casa',      en:'the house',  arrive:'A little pink house moves in.',               arriveEs:'¡Mi casa es tu casa!'},
+  {id:'plaza',    es:'la plaza',     en:'the town square', arrive:'The plaza opens, with a kiosko in the middle.', arriveEs:'¡Vamos a la plaza!'},
+  {id:'arbol',    es:'el árbol',     en:'the tree',   arrive:'A jacaranda tree blooms purple.',             arriveEs:'¡Qué árbol tan bonito!'},
+  {id:'flor',     es:'la flor',      en:'the flower', arrive:'Orange cempasúchil flowers open by the door.', arriveEs:'¡Qué flor tan bonita!'},
+  {id:'perro',    es:'el perro',     en:'the dog',    arrive:'A friendly dog trots into the plaza.',        arriveEs:'¡Guau, guau!'},
+  {id:'agua',     es:'el agua',      en:'the water',  arrive:'Water fills the fountain.',                   arriveEs:'¡Agua fresca!'},
+  {id:'gato',     es:'el gato',      en:'the cat',    arrive:'A cat curls up on the wall.',                 arriveEs:'¡Miau!'},
+  {id:'mercado',  es:'el mercado',   en:'the market', arrive:'A market stall sets out its fruit.',          arriveEs:'¡Pásele, pásele!'},
+  {id:'panaderia',es:'la panadería', en:'the bakery', arrive:'The bakery opens. It smells of pan dulce.',   arriveEs:'¡Pan recién hecho!'},
+  {id:'luna',     es:'la luna',      en:'the moon',   arrive:'The moon comes out over the rooftops.',       arriveEs:'¡Buenas noches, luna!'},
 ];
 const wordOf = id => WORDS.find(w => w.id === id);
 // el agua: feminine, but takes el because it starts with a stressed a. Worth a note the first time.
@@ -238,12 +241,12 @@ function check(w, text){
   return {ok:true, note:notes.join(' ')};
 }
 
-/* ============ SPEECH ============ (Spanish from Spain where the phone has it) */
+/* ============ SPEECH ============ (Mexican Spanish where the phone has it) */
 const synth = window.speechSynthesis;
 let esVoice = null;
-function pickVoice(){ if(!synth) return; const v=synth.getVoices(); esVoice=v.find(x=>/^es[-_]ES/i.test(x.lang))||v.find(x=>/^es(-|_|$)/i.test(x.lang))||null; }
+function pickVoice(){ if(!synth) return; const v=synth.getVoices(); esVoice=v.find(x=>/^es[-_]MX/i.test(x.lang))||v.find(x=>/^es[-_](US|419)/i.test(x.lang))||v.find(x=>/^es(-|_|$)/i.test(x.lang))||null; }
 if(synth){ pickVoice(); synth.onvoiceschanged=pickVoice; }
-function speak(text, rate){ if(!synth) return; try{ synth.cancel(); const u=new SpeechSynthesisUtterance(text); u.lang='es-ES'; if(esVoice) u.voice=esVoice; u.rate=rate||.85; synth.speak(u); }catch(e){} }
+function speak(text, rate){ if(!synth) return; try{ synth.cancel(); const u=new SpeechSynthesisUtterance(text); u.lang='es-MX'; if(esVoice) u.voice=esVoice; u.rate=rate||.85; synth.speak(u); }catch(e){} }
 const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
 
 /* ============ DRAWING (original pieces, vector only) ============ */
@@ -268,20 +271,20 @@ const ART = {
     <path d="M34 -84 l2 5 l5 2 l-5 2 l-2 5 l-2 -5 l-5 -2 l5 -2z M44 -40 l1.5 4 l4 1.5 l-4 1.5 l-1.5 4 l-1.5 -4 l-4 -1.5 l4 -1.5z" fill="#ffe27a" stroke-width="1.6"/>${dust(-20,-70)}`),
   arbol:()=>G(`<path d="M-8 0 Q-4 -30 -14 -50 Q-2 -44 2 -60 Q6 -40 14 -52 Q6 -30 10 0 Z" fill="#a47a55"/>
     <path d="M-2 -24 q4 -6 2 -14" fill="none" stroke-width="2"/>
-    <g class="p-sway"><path d="M-64 -78 Q-70 -108 -40 -116 Q-30 -146 4 -140 Q34 -152 50 -124 Q76 -116 66 -88 Q74 -60 42 -58 Q20 -46 0 -58 Q-24 -46 -42 -58 Q-70 -56 -64 -78 Z" fill="#a9bf86"/>
-    <path d="M-36 -96 q8 -4 14 0 M10 -116 q8 -4 14 0 M26 -84 q8 -4 14 0 M-14 -76 q8 -4 14 0" fill="none" stroke="#7d9660" stroke-width="2.4"/>
-    ${[[-44,-84],[-6,-100],[34,-102],[48,-78],[-20,-122]].map(([x,y])=>`<ellipse cx="${x}" cy="${y}" rx="4" ry="5.5" fill="#4b5a3a" stroke="none"/>`).join('')}</g>
+    <g class="p-sway"><path d="M-64 -78 Q-70 -108 -40 -116 Q-30 -146 4 -140 Q34 -152 50 -124 Q76 -116 66 -88 Q74 -60 42 -58 Q20 -46 0 -58 Q-24 -46 -42 -58 Q-70 -56 -64 -78 Z" fill="#b48ad6"/>
+    <path d="M-36 -96 q8 -4 14 0 M10 -116 q8 -4 14 0 M26 -84 q8 -4 14 0 M-14 -76 q8 -4 14 0" fill="none" stroke="#8a62b0" stroke-width="2.4"/>
+    ${[[-44,-84],[-6,-100],[34,-102],[48,-78],[-20,-122]].map(([x,y])=>`<circle cx="${x}" cy="${y}" r="4.5" fill="#d9b8f0" stroke="none"/>`).join('')}</g>
     ${cobweb(-62,-86)}${crack(-2,-36)}`),
-  casa:()=>G(`<rect x="-70" y="-104" width="140" height="104" fill="#fffdf7"/>
+  casa:()=>G(`<rect x="-70" y="-104" width="140" height="104" fill="#f7b6c2"/>
     <path d="M-84 -100 L0 -150 L84 -100 Z" fill="#d8794f"/>
     <path d="M-60 -112 q10 6 20 0 q10 6 20 0 q10 6 20 0 q10 6 20 0 q10 6 20 0 q10 6 20 0" fill="none" stroke="#a94f33" stroke-width="2.2"/>
     <path d="M-36 -128 q10 6 20 0 q10 6 20 0 q10 6 20 0 q10 6 20 0" fill="none" stroke="#a94f33" stroke-width="2.2"/>
-    <rect x="34" y="-162" width="16" height="30" fill="#fffdf7"/>
-    <path d="M-16 0 V-46 A16 16 0 0 1 16 -46 V0 Z" fill="#4a7fb5"/><circle cx="9" cy="-22" r="2.4" fill="#f2c94c"/>
+    <rect x="34" y="-162" width="16" height="30" fill="#f7b6c2"/>
+    <path d="M-16 0 V-46 A16 16 0 0 1 16 -46 V0 Z" fill="#2fa5a0"/><circle cx="9" cy="-22" r="2.4" fill="#f2c94c"/>
     <rect x="-56" y="-80" width="28" height="30" rx="3" fill="#cfe8f3"/><path d="M-49 -80 v30 M-42 -80 v30 M-35 -80 v30" fill="none" stroke-width="2.2"/>
     <rect x="28" y="-80" width="28" height="30" rx="3" fill="#cfe8f3"/><path d="M35 -80 v30 M42 -80 v30 M49 -80 v30" fill="none" stroke-width="2.2"/>
     <path d="M-60 -50 h36 M24 -50 h36" stroke-width="4"/>
-    <path d="M-70 -4 h140" fill="none" stroke="#d9cdb8" stroke-width="4"/>
+    <path d="M-70 -4 h140" fill="none" stroke="#2fa5a0" stroke-width="5"/>
     ${crack(-60,-30)}${crack(40,-100)}${cobweb(-70,-104)}`),
   agua:()=>G(`<path d="M-62 -36 L-56 0 L56 0 L62 -36 Z" fill="#f7f1e4"/>
     ${[-46,-22,2,26].map(x=>`<rect x="${x}" y="-30" width="20" height="20" fill="#3f78b8" stroke-width="2"/><path d="M${x+10} -27 l7 7 l-7 7 l-7 -7 z" fill="#fff" stroke="none"/><circle cx="${x+10}" cy="-20" r="2.6" fill="#f2c94c" stroke="none"/>`).join('')}
@@ -294,7 +297,7 @@ const ART = {
   flor:()=>G(`<path d="M-22 -34 L-16 0 L16 0 L22 -34 Z" fill="#d8794f"/><rect x="-25" y="-40" width="50" height="9" rx="3" fill="#c4683f"/>
     <path d="M-10 -40 q-4 -18 -14 -26 M0 -40 v-34 M10 -40 q4 -18 16 -24" fill="none" stroke="#5f9a52" stroke-width="3.5"/>
     <ellipse cx="-16" cy="-50" rx="10" ry="5" fill="#8cc47c" transform="rotate(-30 -16 -50)"/><ellipse cx="16" cy="-50" rx="10" ry="5" fill="#8cc47c" transform="rotate(30 16 -50)"/>
-    ${[[-24,-68],[0,-80],[26,-66]].map(([x,y])=>`<g>${[0,72,144,216,288].map(a=>`<circle cx="${(x+Math.cos(a*Math.PI/180)*7).toFixed(1)}" cy="${(y+Math.sin(a*Math.PI/180)*7).toFixed(1)}" r="6" fill="#e5484d" stroke-width="2"/>`).join('')}<circle cx="${x}" cy="${y}" r="3.6" fill="#ffd54d" stroke-width="1.6"/></g>`).join('')}
+    ${[[-24,-68],[0,-80],[26,-66]].map(([x,y])=>`<circle cx="${x}" cy="${y}" r="12" fill="#f59e1b"/><path d="M${x-7} ${y-2} q7 -6 14 0 M${x-6} ${y+4} q6 -5 12 0" fill="none" stroke="#d9750b" stroke-width="2"/>`).join('')}
     ${crack(-14,-30)}${dust(10,-40)}`),
   perro:()=>G(`<path class="p-tail" d="M26 -26 q16 -6 14 -24" fill="none" stroke="${L}" stroke-width="7"/><path class="p-tail" d="M26 -26 q16 -6 14 -24" fill="none" stroke="#c98a55" stroke-width="3.5"/>
     <ellipse cx="6" cy="-20" rx="26" ry="17" fill="#c98a55"/>
@@ -309,25 +312,53 @@ const ART = {
     <path d="M-20 -54 L-24 -80 L-6 -66 Z M20 -54 L24 -80 L6 -66 Z" fill="#9aa0a8"/><path d="M-19 -62 l-2 -11 l7 6 Z M19 -62 l2 -11 l-7 6 Z" fill="#f4a6a0" stroke-width="1.5"/>
     <ellipse cx="0" cy="-52" rx="22" ry="19" fill="#b1b6bd"/>${face(0,-54,8)}
     <path d="M-10 -48 h-14 M-10 -45 l-13 3 M10 -48 h14 M10 -45 l13 3" fill="none" stroke-width="1.4"/>${dust(-10,-14)}`),
+  plaza:()=>G(`<path d="M-86 0 L-80 -22 H80 L86 0 Z" fill="#e9dcc4"/><path d="M-80 -22 H80" stroke-width="3"/>
+    ${[-64,-22,22,64].map(x=>`<path d="M${x} -22 V-96" stroke="${L}" stroke-width="7"/><path d="M${x} -22 V-96" stroke="#fffdf7" stroke-width="3"/>`).join('')}
+    <path d="M-64 -46 H64" stroke-width="2.4"/>${[-50,-36,-8,8,36,50].map(x=>`<path d="M${x} -46 V-22" stroke-width="2"/>`).join('')}
+    <path d="M-84 -94 Q-60 -150 0 -158 Q60 -150 84 -94 Z" fill="#3fa39a"/><path d="M-84 -94 H84" stroke-width="5"/><path d="M-84 -94 H84" stroke="#f2c94c" stroke-width="2"/>
+    <path d="M-40 -110 Q-30 -140 0 -146 M40 -110 Q30 -140 0 -146" fill="none" stroke="#2c7d75" stroke-width="2"/>
+    <path d="M0 -158 V-172" stroke-width="3"/><circle cx="0" cy="-174" r="4" fill="#f2c94c"/>
+    ${crack(-70,-18)}${crack(40,-16)}${cobweb(-64,-94)}`),
+  mercado:()=>G(`<path d="M-58 0 V-110 M58 0 V-110" stroke="${L}" stroke-width="7"/><path d="M-58 0 V-110 M58 0 V-110" stroke="#b07a52" stroke-width="3"/>
+    <rect x="-66" y="-44" width="132" height="44" fill="#c99a6b"/><path d="M-66 -30 H66 M-66 -16 H66" fill="none" stroke="#a47a55" stroke-width="2"/>
+    <path d="M-70 -118 H70 L74 -94 ${[...Array(7)].map((_,i)=>`q-10 12 -21 0`).join(' ')} Z" fill="#fff"/>
+    ${[...Array(7)].map((_,i)=>i%2?'':`<path d="M${-70+i*20} -118 h20 l${i===6?4:0} 24 q-10 12 -21 0 z" fill="#ef6f9a" stroke-width="2"/>`).join('')}
+    ${[[-46,-52,'#f59e1b'],[-32,-52,'#f59e1b'],[-39,-62,'#f59e1b']].map(([x,y,c])=>`<circle cx="${x}" cy="${y}" r="7" fill="${c}" stroke-width="2"/>`).join('')}
+    <path d="M-6 -46 A18 18 0 0 1 30 -46 Z" fill="#e5484d" stroke-width="2.4"/><path d="M-6 -46 A18 18 0 0 1 30 -46" fill="none" stroke="#5f9a52" stroke-width="4"/>
+    ${[8,14,20].map(x=>`<circle cx="${x}" cy="-52" r="1.4" fill="#3b2b22" stroke="none"/>`).join('')}
+    <path d="M40 -48 q6 -14 16 -10 M44 -46 q8 -12 16 -6" fill="none" stroke="#e5484d" stroke-width="4"/>
+    ${crack(-50,-36)}${cobweb(-58,-110)}`),
+  panaderia:()=>G(`<rect x="-72" y="-110" width="144" height="110" fill="#ffd77a"/>
+    <path d="M-78 -110 H78 V-122 H-78 Z" fill="#e9a94f"/>
+    <rect x="-34" y="-100" width="68" height="20" rx="6" fill="#fffaf0"/>
+    <path d="M-10 -84 a10 9 0 0 1 20 0 z" fill="#f4a6c0" stroke-width="2"/><path d="M-6 -88 l12 0 M-4 -92 l8 0" stroke-width="1.4"/>
+    <path d="M18 0 V-44 A15 15 0 0 1 48 -44 V0 Z" fill="#2fa5a0"/>
+    <rect x="-60" y="-66" width="62" height="44" rx="4" fill="#fff6e4"/>
+    <path d="M-60 -36 H2" stroke-width="2"/>
+    ${[[-48,'#f4a6c0'],[-30,'#fff3dc'],[-12,'#c98a55']].map(([x,c])=>`<path d="M${x-8} -38 a8 8 0 0 1 16 0 z" fill="${c}" stroke-width="2"/><path d="M${x-4} -41 l8 0" stroke-width="1.2"/>`).join('')}
+    <path d="M-72 -4 h144" fill="none" stroke="#e9a94f" stroke-width="5"/>
+    ${crack(-66,-20)}${crack(52,-90)}${cobweb(-72,-110)}`),
 };
 const pictureSVG = (id,worn) => `<svg viewBox="-90 -175 180 190" class="${worn?'worn':''}"><g class="art">${ART[id]()}</g></svg>`;
 
 // Where each thing lives. y is the ground line under it; sky things float.
 const PLACE = {
-  sol:{x:170,y:90,s:1}, luna:{x:1040,y:100,s:1},
-  casa:{x:450,y:395,s:1.15}, arbol:{x:250,y:420,s:1.1}, flor:{x:556,y:398,s:.8,tagUp:true},
-  agua:{x:660,y:465,s:1.1}, perro:{x:840,y:490,s:.95,wx:46,wd:'11s'}, gato:{x:960,y:350,s:.85},
+  sol:{x:150,y:90,s:1}, luna:{x:1360,y:100,s:1},
+  arbol:{x:150,y:420,s:1.1}, casa:{x:360,y:395,s:1.1}, flor:{x:464,y:398,s:.8,tagUp:true},
+  agua:{x:560,y:485,s:1}, plaza:{x:730,y:405,s:1.05}, perro:{x:780,y:505,s:.9,wx:60,wd:'12s'},
+  mercado:{x:950,y:425,s:1}, panaderia:{x:1140,y:400,s:1.05}, gato:{x:1310,y:350,s:.85},
 };
-const ORDER = ['sol','luna','casa','arbol','flor','gato','agua','perro']; // drawing order, back to front
+const ORDER = ['sol','luna','panaderia','casa','arbol','flor','gato','plaza','mercado','agua','perro']; // drawing order, back to front
 let popId=null, mendId=null;
 function drawVillage(){
   const scene = `<defs><linearGradient id="sky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#cde9f6"/><stop offset="1" stop-color="#fdf3e1"/></linearGradient></defs>
-    <rect x="-200" y="-400" width="1600" height="1100" fill="#fdf3e1"/><rect x="-200" y="-400" width="1600" height="700" fill="url(#sky)"/>
-    <path d="M-200 300 Q60 230 300 280 Q520 220 760 270 Q980 225 1400 285 L1400 700 L-200 700 Z" fill="#e8d6ad"/>
-    <path d="M-200 350 Q200 318 600 342 Q900 320 1400 348 L1400 700 L-200 700 Z" fill="#efe3c6"/>
-    <g stroke="${L}" stroke-width="3" stroke-linejoin="round"><path d="M880 372 h170 v-24 h-170 z" fill="#f4ecdd"/><path d="M880 348 h170" stroke="#d8794f" stroke-width="6"/><path d="M880 348 h170" stroke="${L}" stroke-width="1.5"/></g>
-    <path d="M330 520 Q520 440 640 470 Q760 500 960 520 L960 560 L330 560 Z" fill="#ead8b6" stroke="${L}" stroke-width="3" stroke-dasharray="1 10" stroke-linecap="round"/>
-    ${[[120,330],[1150,340],[360,350],[790,345],[60,480],[1120,500]].map(([x,y])=>`<path d="M${x} ${y} l-4 -9 M${x} ${y} l0 -11 M${x} ${y} l4 -9" stroke="#9cbf7a" stroke-width="3" stroke-linecap="round" fill="none"/>`).join('')}`;
+    <rect x="-200" y="-400" width="1900" height="1100" fill="#fdf3e1"/><rect x="-200" y="-400" width="1900" height="700" fill="url(#sky)"/>
+    <path d="M-200 290 L80 200 L220 250 L420 150 L520 175 L600 140 L700 190 L1000 230 L1180 170 L1300 205 L1700 260 L1700 400 L-200 400 Z" fill="#c9d6c4" opacity=".7"/>
+    <path d="M-200 300 Q60 230 300 280 Q520 220 760 270 Q980 225 1200 260 Q1400 240 1700 285 L1700 700 L-200 700 Z" fill="#e8d6ad"/>
+    <path d="M-200 350 Q200 318 600 342 Q900 320 1700 348 L1700 700 L-200 700 Z" fill="#efe3c6"/>
+    <g stroke="${L}" stroke-width="3" stroke-linejoin="round"><path d="M1230 372 h160 v-24 h-160 z" fill="#f0a77f"/><path d="M1230 348 h160" stroke="#c4683f" stroke-width="6"/><path d="M1230 348 h160" stroke="${L}" stroke-width="1.5"/></g>
+    <path d="M480 525 Q600 440 740 455 Q900 470 1040 525 L1040 560 L480 560 Z" fill="#ead8b6" stroke="${L}" stroke-width="3" stroke-dasharray="1 10" stroke-linecap="round"/>
+    ${[[120,330],[1450,340],[300,350],[860,345],[60,480],[1230,500],[1420,470]].map(([x,y])=>`<path d="M${x} ${y} l-4 -9 M${x} ${y} l0 -11 M${x} ${y} l4 -9" stroke="#9cbf7a" stroke-width="3" stroke-linecap="round" fill="none"/>`).join('')}`;
   const items = ORDER.filter(learned).map(id=>{
     const p=PLACE[id], worn=isDue(id), walker=p.wx?`style="--wx:${p.wx}px;--wd:${p.wd}"`:'';
     const cls=['thing','t-'+id,worn?'worn':'',popId===id?'pop':'',mendId===id?'mend':''].join(' ');
@@ -343,7 +374,7 @@ function drawVillage(){
 function hud(){
   const n=Object.keys(S.words).length; $('count').textContent=n; $('countlbl').textContent=n===1?'word':'words';
   const st=$('status'), due=Object.keys(S.words).filter(isDue), next=WORDS.find(w=>!learned(w.id));
-  if(!n){ st.textContent='The plaza is quiet. Learn your first word to bring it to life.'; st.className=''; }
+  if(!n){ st.textContent='The pueblo is quiet. Learn your first word to bring it to life.'; st.className=''; }
   else if(due.length){ st.textContent=due.length===1?'Something is wearing down. Tap it to mend it.':`${due.length} things are wearing down. Tap one to mend it.`; st.className='due'; }
   else if(!next){ st.textContent='You know every starter word. More of the village is coming!'; st.className=''; }
   else { st.textContent='Everything is in good shape.'; st.className=''; }
@@ -352,7 +383,7 @@ function hud(){
 function render(){ capWear(); drawVillage(); hud(); }
 $('village').addEventListener('click',e=>{ const g=e.target.closest('.thing'); if(!g) return; const id=g.dataset.id; if(isDue(id)) openRepair(id); else openInfo(id); });
 $('status').onclick=()=>{ const d=Object.keys(S.words).filter(isDue)[0]; if(d){ scrollToThing(d); openRepair(d); } };
-function scrollToThing(id){ const st=$('stage'), sv=$('village'), p=PLACE[id]; if(!p) return; const scale=sv.clientWidth/1200; st.scrollTo({left:Math.max(0,p.x*scale-st.clientWidth/2),behavior:'smooth'}); }
+function scrollToThing(id){ const st=$('stage'), sv=$('village'), p=PLACE[id]; if(!p) return; const scale=sv.clientWidth/1500; st.scrollTo({left:Math.max(0,p.x*scale-st.clientWidth/2),behavior:'smooth'}); }
 
 /* ============ TOAST ============ */
 let toastT;
@@ -450,7 +481,7 @@ function stopListen(){ try{ rec&&rec.abort(); }catch(e){} rec=null; const m=$('m
 function listen(){
   if(!SR) return; if(rec){ stopListen(); return; }
   try{
-    rec=new SR(); rec.lang='es-ES'; rec.maxAlternatives=5; rec.interimResults=false;
+    rec=new SR(); rec.lang='es-MX'; rec.maxAlternatives=5; rec.interimResults=false;
     rec.onresult=e=>{ const alts=[...e.results[0]].map(a=>a.transcript.trim()); stopListen();
       const hit=alts.find(a=>currentWord&&check(currentWord,a).ok); typed=hit||alts[0]||'';
       const tb=$('typed'); if(tb){ if(tb.tagName==='INPUT') tb.value=typed; else { showTyped(); cands(); } }

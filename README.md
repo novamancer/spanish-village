@@ -1,6 +1,6 @@
 # Spanish Village
 
-A cozy phone game for learning Spanish, word by word. Every word you learn moves into your village, a little Spanish (Spain-flavored) pueblo. Things wear down over time and you mend them by remembering their names.
+A cozy phone game for learning Spanish, word by word. Every word you learn moves into your village, a little pueblo in **Mexico**, in Mexican Spanish. Things wear down over time and you mend them by remembering their names.
 
 Spanish Village is the Spanish-language sister game to [Japanese Village](https://github.com/novamancer/japanese-village).
 
