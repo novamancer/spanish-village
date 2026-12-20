@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no">
 <title>Spanish Village</title>
-<meta name="description" content="A cozy phone game for learning Spanish words. You build a little Mexican pueblo word by word: each word you learn arrives in the village, and things wear down over time until you mend them by writing or picking their name.">
+<meta name="description" content="A cozy phone game for learning Spanish words. You build a little village-like colonia in Mexico City word by word: each word you learn arrives in the village, and things wear down over time until you mend them by writing or picking their name.">
 <meta name="theme-color" content="#fdf3e1">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
@@ -170,17 +170,17 @@ const $ = id => document.getElementById(id);
    The starter set. Each word manifests one thing in the village. More words, places and people come later.
    es: the word as it is written, with its article; en: English (shown only until the word is learned). */
 const WORDS = [
-  {id:'sol',      es:'el sol',       en:'the sun',    arrive:'The sun rises over the pueblo.',              arriveEs:'¡Buenos días!'},
+  {id:'sol',      es:'el sol',       en:'the sun',    arrive:'The sun rises over the colonia.',              arriveEs:'¡Buenos días!'},
   {id:'casa',     es:'la casa',      en:'the house',  arrive:'A little pink house moves in.',               arriveEs:'¡Mi casa es tu casa!'},
-  {id:'plaza',    es:'la plaza',     en:'the town square', arrive:'The plaza opens, with a kiosko in the middle.', arriveEs:'¡Vamos a la plaza!'},
+  {id:'plaza',    es:'la plaza',     en:'the town square', arrive:'The colonia gets its plaza, with a kiosko in the middle.', arriveEs:'¡Vamos a la plaza!'},
   {id:'arbol',    es:'el árbol',     en:'the tree',   arrive:'A jacaranda tree blooms purple.',             arriveEs:'¡Qué árbol tan bonito!'},
   {id:'flor',     es:'la flor',      en:'the flower', arrive:'Orange cempasúchil flowers open by the door.', arriveEs:'¡Qué flor tan bonita!'},
   {id:'perro',    es:'el perro',     en:'the dog',    arrive:'A friendly dog trots into the plaza.',        arriveEs:'¡Guau, guau!'},
   {id:'agua',     es:'el agua',      en:'the water',  arrive:'Water fills the fountain.',                   arriveEs:'¡Agua fresca!'},
   {id:'gato',     es:'el gato',      en:'the cat',    arrive:'A cat curls up on the wall.',                 arriveEs:'¡Miau!'},
-  {id:'mercado',  es:'el mercado',   en:'the market', arrive:'A market stall sets out its fruit.',          arriveEs:'¡Pásele, pásele!'},
+  {id:'mercado',  es:'el mercado',   en:'the market', arrive:'A market stall sets out its fruit.',          arriveEs:'¡Pásele, marchante!'},
   {id:'panaderia',es:'la panadería', en:'the bakery', arrive:'The bakery opens. It smells of pan dulce.',   arriveEs:'¡Pan recién hecho!'},
-  {id:'luna',     es:'la luna',      en:'the moon',   arrive:'The moon comes out over the rooftops.',       arriveEs:'¡Buenas noches, luna!'},
+  {id:'luna',     es:'la luna',      en:'the moon',   arrive:'The moon comes out over the city.',       arriveEs:'¡Buenas noches, luna!'},
 ];
 const wordOf = id => WORDS.find(w => w.id === id);
 // el agua: feminine, but takes el because it starts with a stressed a. Worth a note the first time.
@@ -354,6 +354,8 @@ function drawVillage(){
   const scene = `<defs><linearGradient id="sky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#cde9f6"/><stop offset="1" stop-color="#fdf3e1"/></linearGradient></defs>
     <rect x="-200" y="-400" width="1900" height="1100" fill="#fdf3e1"/><rect x="-200" y="-400" width="1900" height="700" fill="url(#sky)"/>
     <path d="M-200 290 L80 200 L220 250 L420 150 L520 175 L600 140 L700 190 L1000 230 L1180 170 L1300 205 L1700 260 L1700 400 L-200 400 Z" fill="#c9d6c4" opacity=".7"/>
+    <path d="M582 148 L600 140 L618 150 L608 156 L598 150 L590 156 Z M406 157 L420 150 L436 160 L426 164 L418 158 L410 163 Z" fill="#fbfdff" opacity=".9"/>
+    <g class="city" opacity=".85"><rect x="-10" y="215" width="40" height="85" fill="#b8c3cf"/><rect x="26" y="190" width="30" height="110" fill="#b8c3cf"/><rect x="52" y="232" width="44" height="68" fill="#b8c3cf"/><rect x="92" y="206" width="26" height="94" fill="#b8c3cf"/><rect x="1380" y="222" width="36" height="78" fill="#b8c3cf"/><rect x="1412" y="196" width="28" height="104" fill="#b8c3cf"/><rect x="1474" y="214" width="40" height="86" fill="#b8c3cf"/><rect x="1506" y="236" width="30" height="64" fill="#b8c3cf"/><path d="M1444 300 V150 l7 -12 l7 12 V300 Z" fill="#a9b5c2"/><path d="M1451 138 V118" stroke="#a9b5c2" stroke-width="3"/><path d="M4 235 h6" stroke="#dde4ea" stroke-width="3"/><path d="M34 210 h6" stroke="#dde4ea" stroke-width="3"/><path d="M34 226 h6" stroke="#dde4ea" stroke-width="3"/><path d="M62 250 h6" stroke="#dde4ea" stroke-width="3"/><path d="M1390 240 h6" stroke="#dde4ea" stroke-width="3"/><path d="M1420 215 h6" stroke="#dde4ea" stroke-width="3"/><path d="M1420 232 h6" stroke="#dde4ea" stroke-width="3"/><path d="M1484 232 h6" stroke="#dde4ea" stroke-width="3"/></g>
     <path d="M-200 300 Q60 230 300 280 Q520 220 760 270 Q980 225 1200 260 Q1400 240 1700 285 L1700 700 L-200 700 Z" fill="#e8d6ad"/>
     <path d="M-200 350 Q200 318 600 342 Q900 320 1700 348 L1700 700 L-200 700 Z" fill="#efe3c6"/>
     <g stroke="${L}" stroke-width="3" stroke-linejoin="round"><path d="M1230 372 h160 v-24 h-160 z" fill="#f0a77f"/><path d="M1230 348 h160" stroke="#c4683f" stroke-width="6"/><path d="M1230 348 h160" stroke="${L}" stroke-width="1.5"/></g>
@@ -374,7 +376,7 @@ function drawVillage(){
 function hud(){
   const n=Object.keys(S.words).length; $('count').textContent=n; $('countlbl').textContent=n===1?'word':'words';
   const st=$('status'), due=Object.keys(S.words).filter(isDue), next=WORDS.find(w=>!learned(w.id));
-  if(!n){ st.textContent='The pueblo is quiet. Learn your first word to bring it to life.'; st.className=''; }
+  if(!n){ st.textContent='The colonia is quiet. Learn your first word to bring it to life.'; st.className=''; }
   else if(due.length){ st.textContent=due.length===1?'Something is wearing down. Tap it to mend it.':`${due.length} things are wearing down. Tap one to mend it.`; st.className='due'; }
   else if(!next){ st.textContent='You know every starter word. More of the village is coming!'; st.className=''; }
   else { st.textContent='Everything is in good shape.'; st.className=''; }
