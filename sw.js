@@ -1,5 +1,5 @@
 // Keeps the village working offline. Bump VERSION with every release so phones pick up the new game.
-const VERSION = 'sv-build1-2';
+const VERSION = 'sv-build2-1';
 const FILES = ['./', './index.html', './manifest.webmanifest', './icon-192.png', './icon-512.png'];
 self.addEventListener('install', e => {
   e.waitUntil(caches.open(VERSION).then(c => c.addAll(FILES)).then(() => self.skipWaiting()));

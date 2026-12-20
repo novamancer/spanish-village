@@ -19,6 +19,7 @@
   --card:#fffaf0; --ok:#7cc48a; --accent:#e9776a;
   color-scheme:light;
 }
+[hidden]{display:none!important}
 *{box-sizing:border-box;min-width:0;-webkit-tap-highlight-color:transparent}
 html,body{height:100%;margin:0}
 body{background:var(--cream);color:var(--ink);font:17px/1.45 ui-rounded,"SF Pro Rounded","Nunito","Varela Round","Segoe UI",system-ui,sans-serif;overflow:hidden;touch-action:manipulation;-webkit-user-select:none;user-select:none}
@@ -68,6 +69,13 @@ footer{padding:8px 14px 12px;display:flex;flex-direction:column;gap:8px}
 .p-sway{animation:sway 6s ease-in-out infinite;transform-box:fill-box;transform-origin:50% 100%}
 @keyframes sway{0%,100%{transform:rotate(-2deg)}50%{transform:rotate(2deg)}}
 .p-jet{animation:jet 1.4s ease-in-out infinite}
+.p-flag{animation:flag 4s ease-in-out infinite;transform-box:fill-box;transform-origin:50% 0}
+@keyframes flag{0%,100%{transform:rotate(-3deg)}50%{transform:rotate(3deg)}}
+.frow{display:flex;gap:8px}
+.frow .big{padding:12px 12px}
+#learnBtn{flex:1}
+#shopBtn{background:#f7a8c0}
+.coins{display:grid;grid-template-columns:repeat(4,1fr);gap:6px}
 @keyframes jet{0%,100%{opacity:.55}50%{opacity:1}}
 .tag{pointer-events:none}
 .tag rect{fill:#fffaf0;stroke:#5b4636;stroke-width:2.5}
@@ -145,6 +153,7 @@ textarea{width:100%;min-height:90px;font:14px/1.3 ui-monospace,monospace;border:
 <div id="app">
   <header>
     <div class="pill" id="countPill" role="button" tabindex="0" aria-label="My words" style="cursor:pointer" aria-live="polite"><span class="dot">ñ</span><span><b id="count">0</b> <span id="countlbl">words</span></span></div>
+    <div class="pill" id="pesoPill" role="button" tabindex="0" aria-label="My pesos" style="cursor:pointer" hidden><span class="dot" style="background:#e9c35a">$</span><b id="pesos">0</b></div>
     <h1>Spanish Village</h1>
     <button class="iconbtn" id="menuBtn" aria-label="Settings"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#5b4636" stroke-width="2.6" stroke-linecap="round"><path d="M4 7h16M4 12h16M4 17h16"/></svg></button>
   </header>
@@ -153,7 +162,7 @@ textarea{width:100%;min-height:90px;font:14px/1.3 ui-monospace,monospace;border:
   </div>
   <footer>
     <div id="status"></div>
-    <button class="big" id="learnBtn">Learn a new word</button>
+    <div class="frow"><button class="big" id="learnBtn">Learn a new word</button><button class="big" id="shopBtn" hidden>Shop</button><button class="big alt" id="placeBtn" hidden>Mercado</button></div>
   </footer>
 </div>
 <div id="sheet" role="dialog" aria-modal="true">
@@ -163,7 +172,7 @@ textarea{width:100%;min-height:90px;font:14px/1.3 ui-monospace,monospace;border:
 <div id="toast"></div>
 <script>
 'use strict';
-const BUILD = 'Build 1 (scaffold)';
+const BUILD = 'Build 2 (the mercado)';
 const $ = id => document.getElementById(id);
 
 /* ============ WORDS ============
@@ -181,10 +190,28 @@ const WORDS = [
   {id:'mercado',  es:'el mercado',   en:'the market', arrive:'A market stall sets out its fruit.',          arriveEs:'¡Pásele, marchante!'},
   {id:'panaderia',es:'la panadería', en:'the bakery', arrive:'The bakery opens. It smells of pan dulce.',   arriveEs:'¡Pan recién hecho!'},
   {id:'luna',     es:'la luna',      en:'the moon',   arrive:'The moon comes out over the city.',       arriveEs:'¡Buenas noches, luna!'},
+  // Build 2: the mercado, the first place you can go inside. These words live in the mercado (home:'mercado') and come
+  // after the 11 starters. Items have a price in pesos; once la vendedora and el peso are learned you can shop.
+  {id:'vendedora',es:'la vendedora', en:'the vendor (woman)', home:'mercado', arrive:'A vendor opens her stall in the mercado.', arriveEs:'¡Pásele, pásele! ¿Qué va a llevar?'},
+  {id:'mango',    es:'el mango',     en:'the mango',  home:'mercado', price:12, arrive:'A crate of ripe mangos arrives.',      arriveEs:'¡Mangos dulces, mangos!'},
+  {id:'platano',  es:'el plátano',   en:'the banana', home:'mercado', price:5,  arrive:'Bunches of bananas fill a crate.',      arriveEs:'¡Plátanos, a cinco!'},
+  {id:'peso',     es:'el peso',      en:'the peso (money)', home:'mercado', arrive:'A shiny peso rolls into the mercado. You get 50 pesos to spend!', arriveEs:'¡Cincuenta pesos para el mercado!'},
+  {id:'naranja',  es:'la naranja',   en:'the orange', home:'mercado', price:4,  arrive:'A crate of oranges, ready for juice.',  arriveEs:'¡Naranjas para el jugo!'},
+  {id:'chile',    es:'el chile',     en:'the chile pepper', home:'mercado', price:3, arrive:'A basket of red and green chiles.', arriveEs:'¡Pica, pero rico!'},
+  {id:'limon',    es:'el limón',     en:'the lime',   home:'mercado', price:2,  arrive:'Little green limes pile up.',           arriveEs:'¡Con limón y sal!'},
+  {id:'aguacate', es:'el aguacate',  en:'the avocado',home:'mercado', price:18, arrive:'Avocados, one cut open to show it is ripe.', arriveEs:'¡Para el guacamole!'},
+  {id:'jitomate', es:'el jitomate',  en:'the tomato', home:'mercado', price:6,  arrive:'Red tomatoes shine in their crate.',    arriveEs:'¡Jitomates bien rojos!'},
 ];
 const wordOf = id => WORDS.find(w => w.id === id);
+const homeOf = id => wordOf(id).home || 'colonia';
+const ITEMS = WORDS.filter(w => w.price).map(w => w.id); // what you can buy at the mercado
 // el agua: feminine, but takes el because it starts with a stressed a. Worth a note the first time.
-const WORD_NOTE = {agua:'<b>agua</b> is a feminine word, but it says <b>el</b> agua because it starts with a stressed <b>a</b>.'};
+const WORD_NOTE = {agua:'<b>agua</b> is a feminine word, but it says <b>el</b> agua because it starts with a stressed <b>a</b>.',
+  vendedora:'A man selling would be <b>el vendedor</b>. Market vendors call everyone <b>marchante</b> (customer, friend).',
+  platano:'In Mexico a banana is <b>el plátano</b>.',
+  peso:'Prices in Mexico are written with <b>$</b>: $12 is doce pesos.',
+  limon:'In Mexico <b>el limón</b> is the small green lime, the one squeezed on everything.',
+  jitomate:'In Mexico City a red tomato is <b>el jitomate</b>. (<b>tomate</b> there means the green tomatillo.)'};
 const article = w => w.es.split(' ')[0];
 const bare = w => w.es.split(' ').slice(1).join(' ');
 
@@ -194,8 +221,8 @@ const DAY = 864e5;
 const INTERVALS = [2,4,7,14,30,60]; // days; up one step on a clean mend
 const WEAR_CAP = 4;                 // at most four things worn at once (Japanese Village, Dec 19)
 let S;
-function fresh(){ return {v:1, offset:0, words:{}, created:Date.now(), seen:{}}; }
-function load(){ let d=null; try{ d=JSON.parse(localStorage.getItem(KEY)); }catch(e){} S=(d&&typeof d.words==='object')?d:fresh(); if(!S.seen) S.seen={}; for(const id of Object.keys(S.words)) if(!wordOf(id)) delete S.words[id]; save(); }
+function fresh(){ return {v:1, offset:0, words:{}, created:Date.now(), seen:{}, pesos:0}; }
+function load(){ let d=null; try{ d=JSON.parse(localStorage.getItem(KEY)); }catch(e){} S=(d&&typeof d.words==='object')?d:fresh(); if(!S.seen) S.seen={}; if(typeof S.pesos!=='number') S.pesos=0; for(const id of Object.keys(S.words)) if(!wordOf(id)) delete S.words[id]; save(); }
 function save(){ S.lastSeen=Date.now(); try{ localStorage.setItem(KEY,JSON.stringify(S)); }catch(e){} }
 const now = () => Date.now() + (S.offset||0);
 const learned = id => !!S.words[id];
@@ -338,7 +365,39 @@ const ART = {
     ${[[-48,'#f4a6c0'],[-30,'#fff3dc'],[-12,'#c98a55']].map(([x,c])=>`<path d="M${x-8} -38 a8 8 0 0 1 16 0 z" fill="${c}" stroke-width="2"/><path d="M${x-4} -41 l8 0" stroke-width="1.2"/>`).join('')}
     <path d="M-72 -4 h144" fill="none" stroke="#e9a94f" stroke-width="5"/>
     ${crack(-66,-20)}${crack(52,-90)}${cobweb(-72,-110)}`),
+  /* ---- the mercado (build 2) ---- */
+  vendedora:()=>G(`<path d="M-20 -118 q-10 20 -8 44 M20 -118 q10 20 8 44" fill="none" stroke="${L}" stroke-width="9"/><path d="M-20 -118 q-10 20 -8 44 M20 -118 q10 20 8 44" fill="none" stroke="#3b2b22" stroke-width="5"/>
+    <circle cx="-28" cy="-72" r="4" fill="#ef6f9a"/><circle cx="28" cy="-72" r="4" fill="#ef6f9a"/>
+    <path d="M-34 -58 Q-38 -96 0 -100 Q38 -96 34 -58 Z" fill="#fffaf0"/>
+    <path d="M-22 -92 q22 12 44 0" fill="none" stroke="#2fa5a0" stroke-width="2.4"/>
+    ${[[-14,-82,'#ef6f9a'],[0,-78,'#f59e1b'],[14,-82,'#7a5cc7'],[-20,-68,'#2fa5a0'],[20,-68,'#ef6f9a']].map(([x,y,c])=>`<circle cx="${x}" cy="${y}" r="3.6" fill="${c}" stroke-width="1.4"/>`).join('')}
+    <circle cx="0" cy="-122" r="22" fill="#d9a07a"/>
+    <path d="M-23 -120 Q-24 -148 0 -147 Q24 -148 23 -120 Q16 -136 0 -134 Q-16 -136 -23 -120 Z" fill="#3b2b22"/>
+    ${face(0,-118,8)}
+    <rect x="-64" y="-60" width="128" height="60" fill="#2fa5a0"/><path d="M-64 -40 H64" stroke="#f2c94c" stroke-width="4"/><path d="M-64 -40 H64" stroke-width="1.4"/>
+    <rect x="-70" y="-66" width="140" height="9" rx="3" fill="#c99a6b"/>
+    <path d="M30 -66 v-10 h20 v10" fill="#cfd5dc"/><ellipse cx="40" cy="-80" rx="18" ry="5" fill="#e9eef2"/>
+    <path d="M-50 -66 q6 -16 18 0" fill="#f59e1b" stroke-width="2.2"/>
+    ${crack(-54,-30)}${dust(10,-20)}${cobweb(-64,-60)}`),
+  mango:()=>G(pile([[-30,-46],[-8,-48],[16,-46],[36,-44],[-20,-64],[4,-66],[26,-62],[-6,-82]],(x,y)=>`<ellipse cx="${x}" cy="${y}" rx="13" ry="10" transform="rotate(-20 ${x} ${y})" fill="#f7b538" stroke-width="2.2"/><ellipse cx="${x+5}" cy="${y-3}" rx="5" ry="4" fill="#ef6f4a" opacity=".7" stroke="none"/>`)+`<path d="M-6 -92 q8 -10 16 -6 q-6 8 -16 6z" fill="#5f9a52" stroke-width="2"/>`+crate()),
+  platano:()=>G([[-6,-48],[4,-64],[-2,-80]].map(([x,y])=>[0,1,2].map(k=>`<path d="M${x-34} ${y-k*7} q32 26 68 -4 q-34 14 -68 4z" fill="${k===2?'#ffe27a':'#ffd54d'}" stroke-width="2.2"/>`).join('')+`<path d="M${x-36} ${y-14} l-5 -6" stroke-width="4"/>`).join('')+crate()),
+  naranja:()=>G(pile([[-32,-48],[-10,-50],[12,-50],[34,-48],[-20,-68],[2,-70],[24,-68],[-8,-88],[14,-88]],(x,y)=>`<circle cx="${x}" cy="${y}" r="11.5" fill="#f59e1b" stroke-width="2.2"/><circle cx="${x+3}" cy="${y-4}" r="1.3" fill="#d9750b" stroke="none"/>`)+`<path d="M14 -100 q6 -8 14 -4 q-6 7 -14 4z" fill="#5f9a52" stroke-width="2"/>`+crate()),
+  chile:()=>G(`${[[-30,-40,-30,'#e5484d'],[-16,-46,-12,'#5f9a52'],[-2,-44,8,'#e5484d'],[12,-46,22,'#b3261e'],[26,-40,36,'#5f9a52'],[-22,-56,-4,'#b3261e'],[6,-58,14,'#e5484d'],[-6,-70,0,'#5f9a52']].map(([x,y,r,c])=>`<g transform="translate(${x} ${y}) rotate(${r})"><path d="M-4 6 q-3 -20 5 -34 q4 -4 6 0 q-4 18 -1 32 q-4 6 -10 2z" fill="${c}" stroke-width="2"/><path d="M5 -30 q1 -6 6 -8" fill="none" stroke="#3f7a35" stroke-width="2.6"/></g>`).join('')}
+    <path d="M-50 -38 L-40 0 H40 L50 -38 Z" fill="#d9a45b"/><ellipse cx="0" cy="-38" rx="50" ry="8" fill="#c48a43"/>
+    <path d="M-46 -26 H46 M-43 -13 H43" fill="none" stroke="#a8702f" stroke-width="2"/><path d="M-30 -32 l6 30 M-10 -32 l3 31 M10 -32 l-3 31 M30 -32 l-6 30" fill="none" stroke="#a8702f" stroke-width="2"/>
+    ${crack(-36,-24)}${cobweb(-50,-38)}`),
+  limon:()=>G(pile([[-34,-46],[-18,-48],[-2,-48],[14,-48],[30,-46],[-26,-60],[-10,-62],[6,-62],[22,-60],[-18,-74],[-2,-76],[14,-74]],(x,y)=>`<circle cx="${x}" cy="${y}" r="8.5" fill="#8cc63f" stroke-width="2"/><circle cx="${x-3}" cy="${y-3}" r="2" fill="#d6f0a8" stroke="none"/>`)+crate()),
+  aguacate:()=>G(pile([[-30,-50],[-6,-52],[18,-50],[-18,-72],[8,-74]],(x,y)=>`<ellipse cx="${x}" cy="${y}" rx="12" ry="15" fill="#3f6b2a" stroke-width="2.2"/><circle cx="${x-4}" cy="${y-6}" r="2" fill="#6e9a4a" stroke="none"/>`)+`<g transform="translate(36 -54) rotate(14)"><ellipse rx="14" ry="18" fill="#d8e89a" stroke-width="2.4"/><ellipse rx="14" ry="18" fill="none" stroke="#3f6b2a" stroke-width="3"/><circle cy="4" r="7" fill="#8a5a36" stroke-width="2"/></g>`+crate()),
+  jitomate:()=>G(pile([[-30,-48],[-6,-50],[18,-50],[38,-46],[-18,-70],[6,-72],[28,-68],[-4,-92]],(x,y)=>`<circle cx="${x}" cy="${y}" r="12" fill="#e5484d" stroke-width="2.2"/><path d="M${x-6} ${y-10} l6 2 l6 -2 M${x} ${y-8} v-5" fill="none" stroke="#3f8f3a" stroke-width="2.6"/><circle cx="${x-4}" cy="${y-2}" r="2.2" fill="#ffb3a8" stroke="none"/>`)+crate()),
+  peso:()=>G(`<ellipse cx="0" cy="-2" rx="30" ry="5" fill="#000" opacity=".12" stroke="none"/>
+    <circle cx="0" cy="-38" r="34" fill="#cfd5dc"/><circle cx="0" cy="-38" r="24" fill="#e9c35a"/>
+    <circle cx="0" cy="-38" r="29" fill="none" stroke="#fff" stroke-width="1.6" stroke-dasharray="2 4"/>
+    ${face(0,-40,8)}<path d="M18 -82 l2 5 l5 2 l-5 2 l-2 5 l-2 -5 l-5 -2 l5 -2z" fill="#fff6c8" stroke-width="1.6"/>
+    ${dust(-14,-56)}${crack(10,-60)}`),
 };
+// a wooden crate front for the fruit, drawn over the bottom of the pile
+function crate(){ return `<rect x="-50" y="-40" width="100" height="40" fill="#c99a6b"/><path d="M-50 -27 H50 M-50 -14 H50" fill="none" stroke="#a47a55" stroke-width="2"/><path d="M-50 -40 v40 M50 -40 v40" stroke-width="4"/>${crack(-40,-34)}${crack(20,-30)}${cobweb(-50,-40)}`; }
+const pile = (pts,f) => pts.map(([x,y])=>f(x,y)).join('');
 const pictureSVG = (id,worn) => `<svg viewBox="-90 -175 180 190" class="${worn?'worn':''}"><g class="art">${ART[id]()}</g></svg>`;
 
 // Where each thing lives. y is the ground line under it; sky things float.
@@ -347,10 +406,41 @@ const PLACE = {
   arbol:{x:150,y:420,s:1.1}, casa:{x:360,y:395,s:1.1}, flor:{x:464,y:398,s:.8,tagUp:true},
   agua:{x:560,y:485,s:1}, plaza:{x:730,y:405,s:1.05}, perro:{x:780,y:505,s:.9,wx:60,wd:'12s'},
   mercado:{x:950,y:425,s:1}, panaderia:{x:1140,y:400,s:1.05}, gato:{x:1310,y:350,s:.85},
+  // inside the mercado
+  vendedora:{x:760,y:400,s:1.1}, peso:{x:895,y:478,s:.8},
+  mango:{x:290,y:450,s:1}, platano:{x:430,y:440,s:1}, naranja:{x:570,y:455,s:1},
+  chile:{x:1030,y:445,s:1}, limon:{x:1165,y:455,s:1}, aguacate:{x:1300,y:445,s:1}, jitomate:{x:1430,y:455,s:1},
 };
-const ORDER = ['sol','luna','panaderia','casa','arbol','flor','gato','plaza','mercado','agua','perro']; // drawing order, back to front
+// drawing order, back to front, for each place
+const ORDER = {colonia:['sol','luna','panaderia','casa','arbol','flor','gato','plaza','mercado','agua','perro'],
+  mercado:['vendedora','platano','chile','aguacate','mango','naranja','limon','jitomate','peso']};
+// Where you are: out in the colonia, or inside the mercado (build 2). Travel farther out comes later.
+let view='colonia';
 let popId=null, mendId=null;
+// The mercado inside: salmon walls, papel picado overhead, a tiled floor, the door back out to the plaza on the left.
+function mercadoScene(){
+  const flags=(y,off)=>{ let h=''; const cs=['#ef6f9a','#f59e1b','#2fa5a0','#ffd54d','#9b7ad6','#7cc48a']; for(let i=0,x=-60+off;x<1560;i++,x+=64){ const c=cs[(i+off/32)%cs.length], yy=y+Math.sin(x/240)*10;
+    h+=`<g class="p-flag" style="animation-delay:${-(i%5)*.7}s"><path d="M${x} ${yy} h46 v46 l-6 6 l-6 -6 l-6 6 l-6 -6 l-5 6 l-6 -6 l-5 6 l-6 -6 Z" fill="${c}" stroke="${L}" stroke-width="2"/><path d="M${x+23} ${yy+12} l6 8 l-6 8 l-6 -8 z" fill="#fffaf0"/><circle cx="${x+11}" cy="${yy+33}" r="3" fill="#fffaf0"/><circle cx="${x+35}" cy="${yy+33}" r="3" fill="#fffaf0"/></g>`; }
+    return `<path d="M-200 ${y} Q750 ${y+40} 1700 ${y}" fill="none" stroke="${L}" stroke-width="2"/>`+h; };
+  let tiles=''; for(let r=0;r<5;r++) for(let c=-4;c<34;c++) if((r+c)%2) tiles+=`<rect x="${c*50}" y="${340+r*48}" width="50" height="48" fill="#e8b48f"/>`;
+  const win=x=>`<path d="M${x-50} 190 V90 A50 50 0 0 1 ${x+50} 90 V190 Z" fill="#cfe8f3" stroke="${L}" stroke-width="3"/><path d="M${x} 40 V190 M${x-50} 120 H${x+50}" stroke="${L}" stroke-width="2.4"/>`;
+  return `<rect x="-200" y="-400" width="1900" height="760" fill="#f6c9b8"/>
+    <rect x="-200" y="-400" width="1900" height="270" fill="#e9a97f"/>${[...Array(12)].map((_,i)=>`<path d="M${-60+i*140} -130 L${10+i*140} -160 L${80+i*140} -130" fill="none" stroke="#b77a52" stroke-width="5"/>`).join('')}
+    <path d="M-200 -130 H1700" stroke="${L}" stroke-width="4"/>
+    ${[260,520,1000,1260].map(win).join('')}
+    <g stroke="${L}" stroke-width="3"><rect x="590" y="-112" width="320" height="64" rx="12" fill="#fffaf0"/></g>
+    <text x="750" y="-66" text-anchor="middle" font-size="40" font-weight="800" fill="#2fa5a0" letter-spacing="6" style="font-family:ui-rounded,Nunito,system-ui,sans-serif">MERCADO</text>
+    ${flags(-30,0)}${flags(20,32)}
+    <rect x="-200" y="250" width="1900" height="90" fill="#4bb0a8"/><path d="M-200 250 H1700 M-200 340 H1700" stroke="${L}" stroke-width="3"/>
+    ${[...Array(40)].map((_,i)=>`<path d="M${-180+i*48} 270 l12 12 l-12 12 l-12 -12z" fill="#f2c94c" stroke="${L}" stroke-width="1.6"/>`).join('')}
+    <rect x="-200" y="340" width="1900" height="240" fill="#f7ead2"/>${tiles}
+    <g class="exit" data-go="colonia" style="cursor:pointer"><path d="M20 340 V170 A55 55 0 0 1 130 170 V340 Z" fill="#fff3c4" stroke="${L}" stroke-width="4"/>
+      <path d="M30 340 L60 260 L100 260 L120 340 Z" fill="#c9d6c4" opacity=".8"/><path d="M48 250 q27 -40 54 0" fill="#3fa39a" stroke="${L}" stroke-width="2"/>
+      <g class="tag" transform="translate(75 352)"><rect x="-58" y="0" width="116" height="30" rx="12"/><text x="0" y="22">← la plaza</text></g></g>
+    ${basketSVG()}`;
+}
 function drawVillage(){
+  if(view==='mercado') return drawItems(mercadoScene());
   const scene = `<defs><linearGradient id="sky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#cde9f6"/><stop offset="1" stop-color="#fdf3e1"/></linearGradient></defs>
     <rect x="-200" y="-400" width="1900" height="1100" fill="#fdf3e1"/><rect x="-200" y="-400" width="1900" height="700" fill="url(#sky)"/>
     <path d="M-200 290 L80 200 L220 250 L420 150 L520 175 L600 140 L700 190 L1000 230 L1180 170 L1300 205 L1700 260 L1700 400 L-200 400 Z" fill="#c9d6c4" opacity=".7"/>
@@ -361,7 +451,10 @@ function drawVillage(){
     <g stroke="${L}" stroke-width="3" stroke-linejoin="round"><path d="M1230 372 h160 v-24 h-160 z" fill="#f0a77f"/><path d="M1230 348 h160" stroke="#c4683f" stroke-width="6"/><path d="M1230 348 h160" stroke="${L}" stroke-width="1.5"/></g>
     <path d="M480 525 Q600 440 740 455 Q900 470 1040 525 L1040 560 L480 560 Z" fill="#ead8b6" stroke="${L}" stroke-width="3" stroke-dasharray="1 10" stroke-linecap="round"/>
     ${[[120,330],[1450,340],[300,350],[860,345],[60,480],[1230,500],[1420,470]].map(([x,y])=>`<path d="M${x} ${y} l-4 -9 M${x} ${y} l0 -11 M${x} ${y} l4 -9" stroke="#9cbf7a" stroke-width="3" stroke-linecap="round" fill="none"/>`).join('')}`;
-  const items = ORDER.filter(learned).map(id=>{
+  drawItems(scene);
+}
+function drawItems(scene){
+  const items = ORDER[view].filter(learned).map(id=>{
     const p=PLACE[id], worn=isDue(id), walker=p.wx?`style="--wx:${p.wx}px;--wd:${p.wd}"`:'';
     const cls=['thing','t-'+id,worn?'worn':'',popId===id?'pop':'',mendId===id?'mend':''].join(' ');
     const sparks = (popId===id||mendId===id) ? [[-30,-60],[30,-70],[0,-95],[-38,-20],[36,-26]].map(([x,y])=>`<path class="spark" d="M${x} ${y-7} l2 5 l5 2 l-5 2 l-2 5 l-2 -5 l-5 -2 l5 -2z" fill="#ffd54d" stroke="${L}" stroke-width="1.5"/>`).join('') : '';
@@ -375,17 +468,31 @@ function drawVillage(){
 }
 function hud(){
   const n=Object.keys(S.words).length; $('count').textContent=n; $('countlbl').textContent=n===1?'word':'words';
+  $('pesoPill').hidden=!learned('peso'); $('pesos').textContent=S.pesos;
+  document.querySelector('header h1').textContent = view==='mercado' ? 'El mercado' : 'Spanish Village';
   const st=$('status'), due=Object.keys(S.words).filter(isDue), next=WORDS.find(w=>!learned(w.id));
+  const here=due.filter(id=>homeOf(id)===view), there=due.length-here.length;
   if(!n){ st.textContent='The colonia is quiet. Learn your first word to bring it to life.'; st.className=''; }
-  else if(due.length){ st.textContent=due.length===1?'Something is wearing down. Tap it to mend it.':`${due.length} things are wearing down. Tap one to mend it.`; st.className='due'; }
-  else if(!next){ st.textContent='You know every starter word. More of the village is coming!'; st.className=''; }
+  else if(here.length){ st.textContent=here.length===1?'Something is wearing down. Tap it to mend it.':`${here.length} things are wearing down. Tap one to mend it.`; st.className='due'; }
+  else if(there){ st.textContent=view==='mercado'?'Something out in the colonia is wearing down. Tap here to go mend it.':'Something in the mercado is wearing down. Tap here to go mend it.'; st.className='due'; }
+  else if(!next){ st.textContent='You know every word so far. More of the city is coming!'; st.className=''; }
+  else if(view==='colonia' && next.home==='mercado'){ st.textContent=learned('vendedora')?'New words are waiting in the mercado.':'The mercado is open. Go inside to learn its words!'; st.className=''; }
+  else if(view==='mercado' && !learned('peso') && learned('vendedora')){ st.textContent='Learn a few more words and you can shop here.'; st.className=''; }
+  else if(view==='mercado' && shopReady()){ st.textContent='Everything is fresh. Tap Shop to buy something.'; st.className=''; }
   else { st.textContent='Everything is in good shape.'; st.className=''; }
-  const b=$('learnBtn'); b.disabled=!next; b.textContent=next?'Learn a new word':'All starter words learned';
+  const sb=$('shopBtn'); sb.hidden=!(view==='mercado'&&shopReady());
+  const pb=$('placeBtn'); pb.hidden=!learned('mercado'); pb.textContent=view==='mercado'?'← Plaza':'Mercado →';
+  const b=$('learnBtn'); b.disabled=!next; b.textContent=next?(sb.hidden?'Learn a new word':'New word'):'All words learned';
 }
+function setView(v){ if(view===v) return; view=v; render(); const st=$('stage'); st.scrollLeft=(st.scrollWidth-st.clientWidth)/2; }
+$('placeBtn').onclick=()=>{ setView(view==='mercado'?'colonia':'mercado'); if(view==='mercado') toast('¡Pásele, marchante!','Welcome to the mercado.'); };
 function render(){ capWear(); drawVillage(); hud(); }
-$('village').addEventListener('click',e=>{ const g=e.target.closest('.thing'); if(!g) return; const id=g.dataset.id; if(isDue(id)) openRepair(id); else openInfo(id); });
-$('status').onclick=()=>{ const d=Object.keys(S.words).filter(isDue)[0]; if(d){ scrollToThing(d); openRepair(d); } };
-function scrollToThing(id){ const st=$('stage'), sv=$('village'), p=PLACE[id]; if(!p) return; const scale=sv.clientWidth/1500; st.scrollTo({left:Math.max(0,p.x*scale-st.clientWidth/2),behavior:'smooth'}); }
+$('village').addEventListener('click',e=>{
+  if(e.target.closest('[data-go]')) return setView('colonia');
+  if(e.target.closest('.basket')) return showBasket();
+  const g=e.target.closest('.thing'); if(!g) return; const id=g.dataset.id; if(isDue(id)) openRepair(id); else openInfo(id); });
+$('status').onclick=()=>{ const due=Object.keys(S.words).filter(isDue), d=due.find(id=>homeOf(id)===view)||due[0]; if(d){ scrollToThing(d); openRepair(d); } };
+function scrollToThing(id){ if(homeOf(id)!==view) setView(homeOf(id)); const st=$('stage'), sv=$('village'), p=PLACE[id]; if(!p) return; const scale=sv.clientWidth/1500; st.scrollTo({left:Math.max(0,p.x*scale-st.clientWidth/2),behavior:'smooth'}); }
 
 /* ============ TOAST ============ */
 let toastT;
@@ -499,7 +606,8 @@ function missLine(w,tries){
   if(tries===2) return `It starts with <b>${w.es.slice(0,4)}…</b> The glowing key comes next.`;
   return `It's <b>${w.es}</b>. Follow the glowing keys.`;
 }
-function pickOptions(w){ return [w,...WORDS.filter(x=>x.id!==w.id).sort(()=>Math.random()-.5).slice(0,2)].sort(()=>Math.random()-.5); }
+// The other two choices come from the same place (colonia or mercado), so a choice is never a giveaway.
+function pickOptions(w){ return [w,...WORDS.filter(x=>x.id!==w.id&&homeOf(x.id)===homeOf(w.id)).sort(()=>Math.random()-.5).slice(0,2)].sort(()=>Math.random()-.5); }
 
 /* ============ LESSON: meet it, pick it, write it ============ */
 function nextWord(){ return WORDS.find(w=>!learned(w.id)); }
@@ -543,8 +651,11 @@ function startLesson(id,step){
   }
 }
 function arrive(id){
-  const w=wordOf(id); closeSheet(); learn(id); popId=id; render(); scrollToThing(id); speak(w.es);
-  toast(w.es,w.arrive,w.arriveEs);
+  const w=wordOf(id); closeSheet(); learn(id);
+  // pesos (build 2): el peso brings 50 to start; after that each new word earns 10
+  let bonus=''; if(id==='peso') S.pesos+=50; else if(learned('peso')){ S.pesos+=10; bonus=' <small>+$10</small>'; } save();
+  popId=id; if(homeOf(id)!==view){ view=homeOf(id); } render(); scrollToThing(id); speak(w.es);
+  toast(w.es,w.arrive+bonus,w.arriveEs);
 }
 $('learnBtn').onclick=()=>{ const w=nextWord(); if(w) startLesson(w.id,'meet'); };
 
@@ -577,11 +688,163 @@ function openRepair(id, mode){
   $('showBtn').onclick=()=>{ miss=true; setNote(`It's <b>${w.es}</b>. Write it in.`,'warm'); speak(w.es); hintOn=true; paintHints(); };
   onSubmit=text=>{
     const r=check(w,text);
-    if(r.ok){ onSubmit=null; review(id,!miss); mended(w,r.note); return; }
+    if(r.ok){ onSubmit=null; review(id,!miss); if(!miss) earn(5); mended(w,(r.note||'')+(!miss&&learned('peso')?' <b>+$5</b>':'')); return; }
     miss=true; tries++; setNote(missLine(w,Math.min(tries,3)),'warm'); wobble(); if(tries>=2){ hintOn=true; paintHints(); }
   };
 }
 function mended(w,note){ closeSheet(); mendId=w.id; render(); speak(w.es); toast(w.es,'Good as new!'+(note?`<br><small>${note}</small>`:''),'¡Como nuevo!'); }
+
+/* ============ THE MERCADO: shopping in pesos (build 2) ============
+   Modeled on Japanese Village's Go shopping: you are the customer. Ask for what is on your list (write it, or pick it),
+   hear the price, and pay with Mexican coins and bills. Overpaying is fine: the vendor gives change.
+   What you buy waits in your basket by the door until tomorrow. */
+function earn(n){ if(!learned('peso')) return; S.pesos+=n; save(); }
+const shopReady = () => learned('vendedora') && learned('peso') && ITEMS.some(learned);
+const indef = w => article(w)==='la'?'una':'un';
+const askLine = w => `${indef(w)} ${bare(w)}, por favor`;
+const cap = t => t.charAt(0).toUpperCase()+t.slice(1);
+// Spanish numbers up to 100, for prices and change (said aloud; the digits are shown too).
+function numEs(n){
+  const u=['cero','uno','dos','tres','cuatro','cinco','seis','siete','ocho','nueve','diez','once','doce','trece','catorce','quince','dieciséis','diecisiete','dieciocho','diecinueve','veinte','veintiuno','veintidós','veintitrés','veinticuatro','veinticinco','veintiséis','veintisiete','veintiocho','veintinueve'];
+  if(n<30) return u[n]; if(n===100) return 'cien';
+  const t=['','','','treinta','cuarenta','cincuenta','sesenta','setenta','ochenta','noventa'][Math.floor(n/10)];
+  return n%10?`${t} y ${u[n%10]}`:t;
+}
+// before a noun, uno becomes un (veintiún pesos, treinta y un pesos)
+const pesosEs = n => n===1?'un peso':`${numEs(n).replace(/veintiuno$/,'veintiún').replace(/ uno$/,' un')} pesos`;
+// Asking for it, kindly checked: "un mango", "un mango, por favor", "quiero un mango", or just "mango" are all fine.
+function askCheck(w,text){
+  let t=tidy(text).replace(/\bpor favor\b/g,'').replace(/^(quiero|me da|deme|me das|dame|me pone|ponme|me vende)\s+/,'').replace(/\s+/g,' ').trim();
+  if(!t) return {ok:false};
+  const ws=t.split(' '); let lead='';
+  if(ws.length>1&&['un','una','el','la'].includes(ws[0])) lead=ws.shift();
+  const noun=ws.join(' '), b=bare(w);
+  if(noun!==b && plain(noun)!==plain(b)) return {ok:false};
+  const notes=[];
+  if(noun!==b){ const marks=[...b].filter(c=>c!==plain(c)); notes.push(`Mind the ${marks.map(c=>`<b>${c}</b>`).join(' and ')}: <b>${b}</b>.`); }
+  if(lead&&lead!==indef(w)) notes.push(`At the market you ask for <b>${askLine(w)}</b>.`);
+  return {ok:true, note:notes.join(' ')};
+}
+// Mexican money: $1, $2, $5 and $10 coins (two metals, like the real ones) and the green $20 and pink $50 bills.
+const MONEY=[1,2,5,10,20,50];
+const coinSVG=v=>{
+  if(v>=20) return `<svg viewBox="-34 -20 68 40" style="width:64px">${G(`<rect x="-32" y="-18" width="64" height="36" rx="5" fill="${v===20?'#bfe3c4':'#f4b6d2'}"/><circle cx="20" cy="0" r="8" fill="#fff" stroke-width="2"/>`)}<text x="-7" y="6" text-anchor="middle" font-size="16" font-weight="800" fill="${L}">$${v}</text></svg>`;
+  const r={1:13,2:14.5,5:15.5,10:17}[v], ring=v===10?'#e9c35a':'#cfd5dc', core=v===10?'#cfd5dc':'#e9c35a';
+  return `<svg viewBox="-20 -20 40 40" style="width:${Math.round(r*2.9)}px">${G(`<circle r="${r}" fill="${ring}"/><circle r="${r-5}" fill="${core}" stroke-width="1.6"/>`)}<text y="4" text-anchor="middle" font-size="10" font-weight="800" fill="${L}">$${v}</text></svg>`;
+};
+const today = () => new Date(now()).toDateString();
+function basketItems(){ const b=S.basket; return b&&b.day===today()?b.items:{}; }
+function addBasket(id){ if(!S.basket||S.basket.day!==today()) S.basket={day:today(),items:{}}; S.basket.items[id]=(S.basket.items[id]||0)+1; save(); }
+// your basket by the door, with today's shopping in it
+function basketSVG(){
+  const it=basketItems(), ids=Object.keys(it); if(!ids.length) return '';
+  const fruit={mango:'#f7b538',platano:'#ffd54d',naranja:'#f59e1b',chile:'#e5484d',limon:'#8cc63f',aguacate:'#3f6b2a',jitomate:'#e5484d'};
+  const dots=ids.flatMap(id=>Array(Math.min(it[id],3)).fill(fruit[id])).slice(0,9);
+  return `<g class="basket" transform="translate(175 515)" style="cursor:pointer">${G(`${dots.map((c,k)=>`<circle cx="${-24+(k%5)*12}" cy="${-34-Math.floor(k/5)*10}" r="8" fill="${c}" stroke-width="2"/>`).join('')}
+    <path d="M-30 -30 q30 -44 60 0" fill="none" stroke-width="5"/><path d="M-30 -30 q30 -44 60 0" fill="none" stroke="#d9a45b" stroke-width="2"/>
+    <path d="M-36 -32 L-28 0 H28 L36 -32 Z" fill="#d9a45b"/><path d="M-34 -20 H34 M-31 -9 H31" fill="none" stroke="#a8702f" stroke-width="2"/>`)}
+    <g class="tag" transform="translate(0 6)"><rect x="-56" y="0" width="112" height="30" rx="12"/><text x="0" y="22">la canasta</text></g></g>`;
+}
+function showBasket(){ const it=basketItems(), ids=Object.keys(it); if(!ids.length) return;
+  toast(ids.map(id=>`${bare(wordOf(id))} ×${it[id]}`).join(', '),"Today's shopping. It waits here until tomorrow.",'Las compras de hoy'); }
+const vendorHead = () => `<svg viewBox="-75 -160 150 165" style="width:96px;flex:none"><g class="art">${ART.vendedora()}</g></svg>`;
+function shopGame(){
+  $('toast').className='';
+  if(!shopReady()){
+    const need=['vendedora','peso'].filter(x=>!learned(x)).map(x=>`<b lang="es">${wordOf(x).es}</b>`);
+    openSheet(`<div class="ctop"><span class="step">The mercado</span>${closeBtn}</div>
+      <div class="prompt">To shop here, learn ${need.join(' and ')||'a fruit or two'} first.</div>`,false); return;
+  }
+  const have=ITEMS.filter(learned), least=Math.min(...have.map(id=>wordOf(id).price));
+  if(S.pesos<least){
+    openSheet(`<div class="ctop"><span class="step">The mercado</span>${closeBtn}</div>
+      <div class="pic">${pictureSVG('peso')}</div>
+      <div class="prompt">You have <b>$${S.pesos}</b>. The cheapest thing here is $${least}.</div>
+      <div class="note">Earn pesos with words: $10 for each new word, $5 for each thing you mend by writing it, $2 for remembering one in Practice.</div>`,false); return;
+  }
+  const afford=have.filter(id=>wordOf(id).price<=S.pesos), item=wordOf(afford[Math.floor(Math.random()*afford.length)]);
+  ask(item);
+}
+function ask(item,pickMode){
+  currentWord=item; let tries=0, missed=false; const hi='¡Pásele, marchante! ¿Qué va a llevar?';
+  const top=`<div class="ctop"><span class="step">Shopping · ask for it</span>${closeBtn}</div>
+    <div style="display:flex;align-items:center;gap:10px">${vendorHead()}
+      <div style="flex:1;display:grid;gap:6px"><button class="hear" id="hiBtn" lang="es" style="font-size:15px;justify-content:center">${hi}</button>
+      <div style="display:flex;align-items:center;gap:8px;background:#fff;border:3px solid ${L};border-radius:14px;padding:4px 10px"><span style="font-size:13px;color:var(--soft)">Your list</span><svg viewBox="-60 -110 120 115" style="width:64px">${ART[item.id]()}</svg></div></div></div>`;
+  if(pickMode){
+    const others=ITEMS.filter(id=>id!==item.id&&learned(id)), fill=ITEMS.filter(id=>id!==item.id&&!learned(id));
+    const opts=[item.id,...others.sort(()=>Math.random()-.5),...fill].slice(0,3).sort(()=>Math.random()-.5).map(wordOf);
+    openSheet(top+`<div class="prompt">Pick what to say.</div>
+      <div class="row">${opts.map(o=>`<button class="choice" lang="es" data-o="${o.id}" style="font-size:19px">${cap(askLine(o))}</button>`).join('')}</div>
+      <div class="note" id="note"></div><button class="link" id="writeBtn">Write it instead</button>`,false);
+    $('hiBtn').onclick=()=>speak(hi);
+    card.querySelectorAll('[data-o]').forEach(b=>b.onclick=()=>{
+      if(b.dataset.o===item.id){ card.querySelectorAll('[data-o]').forEach(x=>x.disabled=true); b.classList.add('yes'); speak(cap(askLine(item))); setTimeout(()=>pay(item),1300); }
+      else { b.classList.add('no'); b.disabled=true; const o=wordOf(b.dataset.o); speak(o.es); setNote(`That's ${o.es}. Look at your list again.`,'warm'); }
+    });
+    $('writeBtn').onclick=()=>ask(item); return;
+  }
+  openSheet(top+`<div class="prompt">Ask for what is on your list.</div>
+    <div class="fieldwrap">${fieldHTML()}</div>
+    <div class="note" id="note">Say it like <b lang="es">${askLine(wordOf(ITEMS.find(x=>x!==item.id&&learned(x))||ITEMS.find(x=>x!==item.id)))}</b>. Just the word works too.</div>
+    <div class="row"><button class="link" id="pickBtn">Pick it instead</button><button class="link" id="showBtn">Show me</button></div>`,!phoneKb);
+  wireField(); hintTarget=`${indef(item)} ${bare(item)}`; speak(hi); $('hiBtn').onclick=()=>speak(hi);
+  $('pickBtn').onclick=()=>ask(item,true);
+  $('showBtn').onclick=()=>{ missed=true; setNote(`Say <b>${askLine(item)}</b>.`,'warm'); speak(askLine(item)); hintOn=true; paintHints(); };
+  onSubmit=text=>{
+    const r=askCheck(item,text);
+    if(r.ok){ onSubmit=null; locked=true; const t=$('typed'); t&&t.classList.add('good'); sheet.classList.add('hold');
+      setNote(`<span lang="es">${cap(bare(item))}, ¡claro que sí!</span>`+(r.note?`<div class="note" style="font-weight:600;font-size:15px;color:var(--soft)">${r.note}</div>`:''),'good');
+      speak(`${cap(bare(item))}, ¡claro que sí!`); setTimeout(()=>{ sheet.classList.remove('hold'); pay(item); },r.note?2800:1700); return; }
+    tries++; missed=true; setNote(tries===1?`Name what is on your list, with <b>un</b> or <b>una</b> in front.`:`Try <b>${askLine(item)}</b>.`,'warm'); wobble();
+    if(tries>=2){ hintOn=true; paintHints(); }
+  };
+}
+function pay(item){
+  const price=item.price, said=`Son ${pesosEs(price)}.`; let paid=[];
+  openSheet(`<div class="ctop"><span class="step">Shopping · pay</span>${closeBtn}</div>
+    <div style="display:flex;align-items:center;gap:10px">${vendorHead()}
+      <button class="hear" id="priceBtn" style="font-size:18px;flex:1;justify-content:center" aria-label="Hear the price again"><span lang="es">Son ${price} pesos.</span></button></div>
+    <div class="prompt">Listen to the price, then pay it.</div>
+    <div class="coins">${MONEY.map(v=>`<button class="choice" data-c="${v}" aria-label="${v} pesos" style="padding:3px;min-width:0;width:100%;background:#fff;display:grid;place-items:center">${coinSVG(v)}</button>`).join('')}</div>
+    <div id="tray" style="min-height:58px;padding:6px;border:3px dashed #c9b9a6;border-radius:14px;display:flex;flex-wrap:wrap;gap:4px;align-items:center;justify-content:center"></div>
+    <div class="row" style="align-items:center"><span style="display:grid;text-align:center;min-width:5em"><span id="paidTxt" style="font-size:20px;font-weight:800">$0</span><small style="color:var(--soft);font-weight:700">you have $${S.pesos}</small></span><button class="big go" id="payBtn" style="flex:1">Pay</button></div>
+    <div class="note" id="note">Tap a coin in the tray to take it back.</div>`,false);
+  const say=()=>speak(said); say(); $('priceBtn').onclick=say;
+  const sum=()=>paid.reduce((a,b)=>a+b,0);
+  const paint=()=>{ $('tray').innerHTML=paid.map((v,k)=>`<span data-k="${k}" style="cursor:pointer">${coinSVG(v)}</span>`).join(''); $('paidTxt').textContent='$'+sum();
+    $('tray').querySelectorAll('[data-k]').forEach(c=>c.onclick=()=>{ paid.splice(+c.dataset.k,1); paint(); }); };
+  card.querySelectorAll('[data-c]').forEach(b=>b.onclick=()=>{ if(paid.length<12){ paid.push(+b.dataset.c); paint(); } });
+  $('payBtn').onclick=()=>{
+    const s=sum();
+    if(s>S.pesos){ setNote(`You only have $${S.pesos}. Take some back.`,'warm'); wobble(); return; }
+    if(s<price){ const left=price-s; speak(`Faltan ${pesosEs(left)}.`); setNote(`<span lang="es">Faltan ${left} pesos.</span> (${left} more to go)`,'warm'); wobble(); return; }
+    $('payBtn').disabled=true; card.querySelectorAll('[data-c]').forEach(b=>b.disabled=true); $('tray').querySelectorAll('[data-k]').forEach(c=>c.onclick=null);
+    S.pesos-=price; addBasket(item.id); save(); hud();
+    const change=s-price, line=change?`¡Gracias, marchante! Su cambio: ${pesosEs(change)}.`:'¡Gracias, marchante!';
+    speak(line);
+    setNote(`<span lang="es">${change?`¡Gracias, marchante! Su cambio: ${change} pesos.`:'¡Gracias, marchante!'}</span><br><small style="font-weight:600">${change?'Thanks! Here is your change. ':''}Into your basket it goes.</small>`,'good');
+    setTimeout(()=>done(item),change?3000:2000);
+  };
+}
+function done(item){
+  if(view==='mercado') drawVillage();
+  const more=ITEMS.filter(learned).some(id=>wordOf(id).price<=S.pesos);
+  openSheet(`<div class="ctop"><span class="step">Shopping</span>${closeBtn}</div>
+    <div class="pic">${pictureSVG(item.id)}</div>
+    <div class="prompt"><span lang="es">${cap(bare(item))}</span> is in your basket. You have <b>$${S.pesos}</b> left.</div>
+    ${more?'<button class="big go" id="again">Buy something else</button>':'<div class="note">That is all your pesos can buy for now. New words earn more.</div>'}
+    <button class="big alt" data-close>Done</button>`,false);
+  if($('again')) $('again').onclick=()=>shopGame();
+}
+$('shopBtn').onclick=()=>shopGame();
+$('pesoPill').onclick=()=>{
+  openSheet(`<div class="ctop"><span class="step">My pesos</span>${closeBtn}</div>
+    <div class="pic">${pictureSVG('peso')}</div><div class="word">$${S.pesos}</div>
+    <div class="note">Earn pesos with words: $10 for each new word, $5 for each thing you mend by writing it, $2 for remembering one in Practice. Spend them at the mercado.</div>
+    ${shopReady()?'<button class="big" id="wShop" style="background:#f7a8c0">Go shopping</button>':''}`,false);
+  if($('wShop')) $('wShop').onclick=()=>{ if(view!=='mercado') setView('mercado'); shopGame(); };
+};
 
 /* ============ INFO, WORDS, SETTINGS ============ */
 function openInfo(id){
@@ -589,9 +852,14 @@ function openInfo(id){
   openSheet(`<div class="ctop"><span class="step">In your village</span>${closeBtn}</div>
     <div class="pic">${pictureSVG(id)}</div>${wordHTML(w)}
     <div class="row">${hearBtn(w)}</div>
+    ${id==='mercado'&&view==='colonia'?'<button class="big" id="goIn" style="background:#f7a8c0">Go inside the mercado</button>':''}
+    ${id==='vendedora'&&shopReady()?'<button class="big" id="goShop" style="background:#f7a8c0">Buy something</button>':''}
+    ${wordOf(id).price&&learned('peso')?`<div class="note">$${wordOf(id).price} each</div>`:''}
     <button class="big go" id="practiceBtn">Practice</button>`,false);
   speak(w.es);
   $('practiceBtn').onclick=()=>practice(id);
+  if($('goIn')) $('goIn').onclick=()=>{ closeSheet(); setView('mercado'); toast('¡Pásele, marchante!','Welcome to the mercado.'); };
+  if($('goShop')) $('goShop').onclick=()=>shopGame();
 }
 // Practice starts from the picture alone (Japanese Village build 8): write it, or pick it.
 function practice(id){
@@ -604,7 +872,7 @@ function practice(id){
     <div class="row"><button class="link" id="pickBtn">Pick it instead</button><button class="link" id="forgot">Show me</button></div>`,!phoneKb);
   wireField(); hintTarget=w.es;
   onSubmit=text=>{ const r=check(w,text);
-    if(r.ok){ onSubmit=null; locked=true; setNote(okLine(r.note||'You remembered it!'),'good'); speak(w.es); setTimeout(closeSheet,1600); return; }
+    if(r.ok){ onSubmit=null; locked=true; earn(2); setNote(okLine((r.note||'You remembered it!')+(learned('peso')?' +$2':'')),'good'); speak(w.es); setTimeout(()=>{ closeSheet(); hud(); },1600); return; }
     tries++; setNote(missLine(w,Math.min(tries,3)),'warm'); wobble(); if(tries>=2){ hintOn=true; paintHints(); } };
   $('forgot').onclick=()=>startLesson(id,'meet');
   $('pickBtn').onclick=()=>{ const opts=pickOptions(w);
@@ -624,14 +892,16 @@ $('menuBtn').onclick=()=>{
     <button class="big alt" id="backupBtn">Back up my village</button>
     <button class="big alt" id="restoreBtn">Restore from a backup</button>
     <button class="big alt" id="wearBtn">Wear something down now (for testing)</button>
+    <button class="big alt" id="pesoBtn">Add 50 pesos (for testing)</button>
     <button class="big alt" id="resetBtn" style="background:#f7d6d0">Start over</button>
     <div id="menuMore"></div>`,false);
   $('backupBtn').onclick=()=>{ $('menuMore').innerHTML=`<textarea readonly id="bk">${JSON.stringify(S)}</textarea>`; const t=$('bk'); t.select(); try{ navigator.clipboard&&navigator.clipboard.writeText(t.value); toast('','Backup copied.'); }catch(e){} };
   $('restoreBtn').onclick=()=>{ $('menuMore').innerHTML=`<textarea id="rs" placeholder="Paste a backup here"></textarea><button class="big go" id="rsGo" style="width:100%;margin-top:8px">Restore</button>`;
-    $('rsGo').onclick=()=>{ try{ const d=JSON.parse($('rs').value); if(!d||typeof d.words!=='object') throw 0; S=d; if(!S.seen) S.seen={}; save(); closeSheet(); render(); toast('','Village restored.'); }catch(e){ toast('','That backup could not be read.'); } }; };
+    $('rsGo').onclick=()=>{ try{ const d=JSON.parse($('rs').value); if(!d||typeof d.words!=='object') throw 0; S=d; if(!S.seen) S.seen={}; if(typeof S.pesos!=='number') S.pesos=0; save(); closeSheet(); render(); toast('','Village restored.'); }catch(e){ toast('','That backup could not be read.'); } }; };
   $('wearBtn').onclick=()=>{ const ids=Object.keys(S.words).filter(id=>!isDue(id)); if(!ids.length){ toast('','Learn a word first.'); return; } const id=ids[Math.floor(Math.random()*ids.length)]; S.words[id].due=now()-1000; save(); closeSheet(); render(); scrollToThing(id); };
+  $('pesoBtn').onclick=()=>{ S.pesos+=50; save(); hud(); toast('','+$50 pesos.'); };
   $('resetBtn').onclick=()=>{ $('menuMore').innerHTML=`<div class="note warm">This empties the village and forgets every word.</div><button class="big" id="resetGo" style="width:100%;background:#f7a8a0">Yes, start over</button>`;
-    $('resetGo').onclick=()=>{ S=fresh(); save(); closeSheet(); render(); }; };
+    $('resetGo').onclick=()=>{ S=fresh(); save(); closeSheet(); view='colonia'; render(); }; };
 };
 
 /* ============ START ============ */
