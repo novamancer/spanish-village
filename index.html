@@ -185,7 +185,7 @@ textarea{width:100%;min-height:90px;font:14px/1.3 ui-monospace,monospace;border:
 <script src="fiesta.js"></script>
 <script>
 'use strict';
-const BUILD = 'Build 4 (music, art and humor)';
+const BUILD = 'Build 4.1 (music, art and humor)';
 const $ = id => document.getElementById(id);
 
 /* ============ WORDS ============
@@ -456,6 +456,7 @@ const PLACES = {
   casa:       {es:'Mi casa',            short:'Casa',        x:[0,3450],  start:700, hi:'¡Mi casa es tu casa!', hiEn:'Welcome home.'},
   tienda:     {es:'La tienda de ropa',  short:'Tienda',      x:[0,2150],  start:700, hi:'¡Bienvenidos!', hiEn:'Welcome to the clothing shop.'},
   fonda:      {es:'La fonda',           short:'Fonda',       x:[0,2400],  start:700, hi:'¡Pásele a comer!', hiEn:'Welcome to the fonda.'},
+  cultura:    {es:'La casa de la cultura', short:'Cultura',   x:[0,1950],  start:700, hi:'¡Que viva la música!', hiEn:'Welcome to the casa de la cultura.'},
   consultorio:{es:'El consultorio',     short:'Consultorio', x:[0,1800],  start:700, hi:'¡Buenas tardes!', hiEn:'Welcome to the doctor\'s office.'},
 };
 // A place is open once its door word is learned and its words have begun (or are next).
@@ -535,7 +536,7 @@ function hud(){
   else if(!next){ st.textContent='You know every word in Spanish 101 and 102. ¡Felicidades!'; st.className=''; }
   else if(view==='mercado' && !learned('peso') && learned('vendedora') && next.home==='mercado'){ st.textContent='Learn a few more words and you can shop here.'; st.className=''; }
   else if(view==='mercado' && shopReady()){ st.textContent='Everything is fresh. Tap Shop to buy something.'; st.className=''; }
-  else { const u=unitOf(next); st.textContent=`Next: Spanish ${u.c}, unit ${u.id}: ${u.es}${homeOf(next.id)!==view?` (${where(homeOf(next.id))})`:''}`; st.className=''; }
+  else { const u=unitOf(next); st.textContent=`Next: Spanish ${u.c}, unit ${UNITS.indexOf(u)+1}: ${u.es}${homeOf(next.id)!==view?` (${where(homeOf(next.id))})`:''}`; st.className=''; }
   const sb=$('shopBtn'); sb.hidden=!(view==='mercado'&&shopReady());
   const pb=$('placeBtn'), op=openPlaces(); pb.hidden=view==='colonia'&&!op.length;
   pb.textContent = view!=='colonia' ? '← Colonia' : op.length===1 ? `${PLACES[op[0]].short} →` : 'Go in →';
@@ -956,7 +957,7 @@ $('countPill').onclick=()=>{
   const html=[101,102].map(c=>{ const us=UNITS.filter(u=>u.c===c), all=WORDS.filter(w=>unitOf(w).c===c), got=all.filter(w=>learned(w.id)).length;
     return `<div style="font-weight:800;font-size:19px;margin-top:6px">Spanish ${c} <small style="color:var(--soft);font-weight:700">${got} of ${all.length}</small></div>`
       + us.map(u=>{ const ws=WORDS.filter(w=>w.u===u.id), k=ws.filter(w=>learned(w.id));
-        return `<div style="display:flex;justify-content:space-between;color:var(--soft);font-weight:700;font-size:14px;margin-top:4px"><span>${u.id}. <span lang="es">${u.es}</span> · ${u.en}</span><span>${k.length}/${ws.length}</span></div>`
+        return `<div style="display:flex;justify-content:space-between;color:var(--soft);font-weight:700;font-size:14px;margin-top:4px"><span>${UNITS.indexOf(u)+1}. <span lang="es">${u.es}</span> · ${u.en}</span><span>${k.length}/${ws.length}</span></div>`
           + k.map(w=>`<button data-w="${w.id}"><span lang="es">${w.es}</span><small>${isDue(w.id)?'needs mending':''}</small></button>`).join(''); }).join(''); }).join('');
   openSheet(`<div class="ctop"><span class="step">My words · ${n} of ${WORDS.length}</span>${closeBtn}</div><div class="wordlist">${html}</div>`,false);
   card.querySelectorAll('[data-w]').forEach(b=>b.onclick=()=>{ const id=b.dataset.w; scrollToThing(id); isDue(id)?openRepair(id):openInfo(id); });

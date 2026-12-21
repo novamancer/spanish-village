@@ -4,6 +4,9 @@ One short note per build, newest first. Live game: https://novamancer.github.io/
 
 **North star: language manifests the world.** Every word you learn appears in a living village. The village starts as an empty plaza and is built word by word, so playing it is accidentally immersive.
 
+## Build 4.1 (Dec 21 2026): instruments in the curriculum
+Lia, Dec 21: instruments are part of the curriculum. New Spanish 101 unit **La música** (14 words), learned right after El tiempo libre: **la casa de la cultura** (a new building and door on the calle; inside: a stage, papel picado, a MÚSICA sign), la música, el violín, la trompeta, la flauta, la canción, la marimba, el piano, el guitarrón, el tambor, el acordeón, tocar, las maracas, el güiro. Every one has its own picture and its own sound, played on arrival, when tapped and from ♪ ¡Música! (la guitarra stays in El tiempo libre). Units are now numbered by their place in the course, so La música shows as unit 10. Now 301 words: 172 in Spanish 101, 129 in Spanish 102. sw sv-build4-1.
+
 ## Build 4 (Dec 21 2026): music, art and humor
 Lia, Dec 21: Spanish is full of music, art and humor, and the game should show it, livelier than the quieter Japanese Village.
 - **Music you can hear** (made in the page with WebAudio, no sound files): a marimba jingle when a word arrives, a sparkle when you mend, a coin sound when you pay. Musical things play when you tap them (and on arrival), with a **♪ ¡Música!** button on their card: the kiosko and the trajinera play a marimba waltz, the mariachi a trumpet fanfare over a guitarrón, the guitar strums, el bailar and la fiesta play a cumbia beat with a güiro, el cantar sings, birds chirp, the hummingbird hums, fireworks whistle and pop, the piñata toots a party horn. Settings: **♪ Turn sounds off / on**.

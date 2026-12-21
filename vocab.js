@@ -15,6 +15,7 @@ const UNITS = [
   {id:7,  c:101, es:'Los días',               en:'Days of the week'},
   {id:8,  c:101, es:'La familia',             en:'Family'},
   {id:9,  c:101, es:'El tiempo libre',        en:'Free time'},
+  {id:19, c:101, es:'La música',              en:'Music and instruments'},
   {id:10, c:101, es:'El tiempo y la naturaleza', en:'Weather and nature'},
   {id:11, c:101, es:'La ropa',                en:'Clothes'},
   {id:12, c:102, es:'La fonda',               en:'Food and the fonda'},
@@ -39,6 +40,7 @@ const ROWSPEC = {
   tienda: { w:{x:[220,2020],y:270,s:.8}, b:{x:[260,2000],y:432,s:.85}, f:{x:[300,1900],y:524,s:.72} },
   fonda:  { w:{x:[250,600],y:250,s:.85}, b:{x:[720,2330],y:410,s:.8}, f:{x:[200,2330],y:524,s:.72} },
   consultorio:{ w:{x:[220,1720],y:250,s:.62}, b:{x:[300,1700],y:432,s:.85} },
+  cultura:{ w:{x:[260,1700],y:270,s:.85}, b:{x:[240,1720],y:432,s:.9}, f:{x:[600,1300],y:524,s:.8} },
 };
 const V = (u,home,r,list) => list.map(([id,es,en,a,ae,x])=>Object.assign({id,es,en,u,home,r,arrive:a,arriveEs:ae},x||{}));
 const NOART = {noart:true};
@@ -178,6 +180,28 @@ const VOCAB = [
     ['nadar','nadar','to swim','A swimmer splashes.','¡A nadar!',NOART],
     ['bailar','bailar','to dance','A dancer twirls her skirt.','¡A bailar!',NOART],
     ['cantar','cantar','to sing','Someone sings out loud.','¡La, la, la!',NOART],
+  ]),
+  // Unit 19 (Lia, Dec 21: instruments are part of the curriculum): music, at la casa de la cultura on the calle.
+  // Every instrument plays its own sound when you tap it (fiesta.js).
+  ...V(19,'colonia','rb',[['cultura','la casa de la cultura','the arts center','A casa de la cultura opens on the calle, with music inside. You can go in.','¡Que viva la música!']]),
+  ...V(19,'cultura','w',[
+    ['musica','la música','the music','Music fills the casa de la cultura.','¡Música, maestro!'],
+    ['violin','el violín','the violin','A violin, ready to play.','¡Un violín!'],
+    ['trompeta','la trompeta','the trumpet','A shiny trumpet.','¡Tara-rí!'],
+    ['flauta','la flauta','the flute','A wooden flute.','¡Una flauta!'],
+    ['cancion','la canción','the song','A song, written out on paper.','¡Una canción!'],
+  ]),
+  ...V(19,'cultura','b',[
+    ['marimba','la marimba','the marimba','A big wooden marimba.','¡Suena la marimba!'],
+    ['piano','el piano','the piano','A piano.','¡Un piano!'],
+    ['guitarron','el guitarrón','the guitarrón (big mariachi bass guitar)','A big round guitarrón.','¡Bum, bum!'],
+    ['tambor','el tambor','the drum','A drum.','¡Bum, bum, bum!'],
+    ['acordeon','el acordeón','the accordion','An accordion.','¡Música norteña!'],
+    ['tocar','tocar','to play (an instrument)','A neighbor plays the jarana.','¡A tocar!',NOART],
+  ]),
+  ...V(19,'cultura','f',[
+    ['maracas','las maracas','the maracas','A pair of maracas.','¡Chiki, chiki!'],
+    ['guiro','el güiro','the güiro (scraped gourd)','A güiro and its scraper.','¡Rac, rac, rac!'],
   ]),
   // Unit 10: weather and nature.
   ...V(10,'colonia','sky',[
@@ -425,7 +449,7 @@ const VOCAB = [
   ]),
 ];
 // A word's place of honor: the buildings on the calle are doors into new places.
-const DOORS = {mercado:'mercado', escuela:'escuela', tienda:'tienda', fonda:'fonda', consultorio:'consultorio', casa:'casa'};
+const DOORS = {cultura:'cultura', mercado:'mercado', escuela:'escuela', tienda:'tienda', fonda:'fonda', consultorio:'consultorio', casa:'casa'};
 const VOCAB_NOTE = {
   bebe:'A baby girl is <b>la bebé</b>.', amigo:'A friend who is a girl or woman is <b>la amiga</b>.',
   hola:'Mexicans often add <b>¿qué tal?</b> or <b>¿qué onda?</b> (what\'s up?).', adios:'Friends also say <b>¡nos vemos!</b> (see you).',
@@ -438,6 +462,10 @@ const VOCAB_NOTE = {
   azulcielo:'Light blue is also <b>azul claro</b>.', nieve:'Snow is rare in Mexico City, but it caps the volcanoes.',
   camarones:'One shrimp is <b>el camarón</b>.', azucar:'Plural-looking but singular: <b>el azúcar</b>.', te:'With the accent, <b>té</b> means tea. Without it, <b>te</b> means you.',
   chocolate:'Mexican hot chocolate is whisked with a wooden <b>molinillo</b>. Chocolate comes from the Nahuatl word <b>xocolatl</b>.',
+  cultura:'Most towns and colonias in Mexico have a <b>casa de la cultura</b>, with music, dance and art classes.',
+  tocar:'<b>Tocar</b> is for instruments: <b>tocar la guitarra</b>. <b>Jugar</b> is for games.', guitarron:'The big round bass guitar of every mariachi.',
+  marimba:'The marimba is the national instrument of Guatemala and of Chiapas, in southern Mexico.', guiro:'You play it by scraping the ridges with a stick.',
+  acordeon:'The accordion is the heart of <b>música norteña</b> from northern Mexico.', musica:'<b>¡Música, maestro!</b> means "Hit it!"',
   rojo:'Colors change with feminine words: <b>la casa roja</b>.', rosa:'<b>Rosa mexicano</b> is the bright pink on houses and papel picado.',
   azul:'<b>Azul</b> is the same for el and la: la casa azul.', cafe_c:'In Mexico brown is usually <b>café</b>, like coffee.',
   lunes:'Days take <b>el</b> and no capital letter: <b>el lunes</b> means on Monday.', semana:'<b>El fin de semana</b> is the weekend.',
