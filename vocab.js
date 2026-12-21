@@ -125,6 +125,7 @@ const VOCAB = [
     ['negro','negro','black','A pot of black paint.','¡Negro!',NOART],
     ['gris','gris','gray','A pot of gray paint.','¡Gris!',NOART],
     ['cafe_c','café','brown','A pot of brown paint.','¡Café, como el café!',NOART],
+    ['azulcielo','azul cielo','light blue, sky blue','A pot of sky-blue paint.','¡Azul cielo!',NOART],
   ]),
   // Unit 7: days. Calendar pages along the top of the wall.
   ...V(7,'escuela','day',[
@@ -187,6 +188,7 @@ const VOCAB = [
     ['arcoiris','el arcoíris','the rainbow','A rainbow after the rain.','¡Un arcoíris!'],
     ['pajaro','el pájaro','the bird','A bird sings.','¡Pío, pío!'],
     ['mariposa','la mariposa','the butterfly','A monarch butterfly flutters by.','¡Una mariposa monarca!'],
+    ['nieve','la nieve','the snow','Snowflakes drift down.','¡Está nevando!'],
   ]),
   ...V(10,'colonia','lb',[['volcan','el volcán','the volcano','A volcano smokes in the distance.','¡Don Goyo saluda!']]),
   ...V(10,'colonia','lm',[
@@ -267,6 +269,10 @@ const VOCAB = [
     ['queso','el queso','the cheese','A round of fresh cheese.','¡Queso fresco!'],
     ['ensalada','la ensalada','the salad','A bowl of salad.','¡Una ensalada!'],
     ['pan','el pan','the bread','A basket of bread rolls.','¡Pan bolillo!'],
+    ['jamon','el jamón','the ham','Slices of ham.','¡Jamón!'],
+    ['camarones','los camarones','the shrimp','A plate of shrimp.','¡Camarones!'],
+    ['sal','la sal','the salt','A salt shaker.','¡Pásame la sal!'],
+    ['azucar','el azúcar','the sugar','A bowl of sugar.','¡Con azúcar!'],
   ]),
   ...V(12,'fonda','b',[
     ['cafe','el café','the coffee','A pot of café de olla.','¡Café de olla!'],
@@ -274,6 +280,11 @@ const VOCAB = [
     ['jugo','el jugo','the juice','A glass of orange juice.','¡Jugo de naranja!'],
     ['pastel','el pastel','the cake','A tres leches cake.','¡Pastel de tres leches!'],
     ['helado','el helado','the ice cream','An ice cream cone.','¡Helado de fresa!'],
+    ['te','el té','the tea','A cup of tea.','¡Un tecito!'],
+    ['chocolate','el chocolate','the chocolate','A jug of hot chocolate with a molinillo.','¡Chocolate caliente!'],
+    ['miel','la miel','the honey','A jar of honey.','¡Qué dulce!'],
+    ['fruta','la fruta','the fruit','A bowl of fruit.','¡Fruta fresca!'],
+    ['verduras','las verduras','the vegetables','A basket of vegetables.','¡Verduras frescas!'],
   ]),
   ...V(12,'fonda','f',[
     ['cuenta','la cuenta','the check, the bill','The bill comes on a little dish.','¡La cuenta, por favor!'],
@@ -424,6 +435,9 @@ const VOCAB_NOTE = {
   pizarron:'In Mexico a chalkboard is <b>el pizarrón</b>.', pluma:'In Mexico a pen is <b>la pluma</b>.', goma:'In Mexico an eraser is <b>la goma</b>.',
   computadora:'In Mexico it\'s <b>la computadora</b>. (In Spain it\'s el ordenador.)',
   uno:'Before a noun <b>uno</b> becomes <b>un</b>: un peso.', veinte:'Twenty-one is <b>veintiuno</b>: one word.', cien:'101 is <b>ciento uno</b>.',
+  azulcielo:'Light blue is also <b>azul claro</b>.', nieve:'Snow is rare in Mexico City, but it caps the volcanoes.',
+  camarones:'One shrimp is <b>el camarón</b>.', azucar:'Plural-looking but singular: <b>el azúcar</b>.', te:'With the accent, <b>té</b> means tea. Without it, <b>te</b> means you.',
+  chocolate:'Mexican hot chocolate is whisked with a wooden <b>molinillo</b>. Chocolate comes from the Nahuatl word <b>xocolatl</b>.',
   rojo:'Colors change with feminine words: <b>la casa roja</b>.', rosa:'<b>Rosa mexicano</b> is the bright pink on houses and papel picado.',
   azul:'<b>Azul</b> is the same for el and la: la casa azul.', cafe_c:'In Mexico brown is usually <b>café</b>, like coffee.',
   lunes:'Days take <b>el</b> and no capital letter: <b>el lunes</b> means on Monday.', semana:'<b>El fin de semana</b> is the weekend.',

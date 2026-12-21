@@ -6,6 +6,8 @@ add('lluvia',()=>`<path d="M-50 -90 q-18 0 -16 -16 q2 -16 20 -14 q4 -22 28 -20 q
 add('viento',()=>`<path d="M-60 -70 h70 q20 0 20 -16 q0 -14 -14 -14 q-12 0 -12 12" fill="none" stroke-width="5"/><path d="M-50 -46 h86 q18 0 18 14 q0 14 -14 14 q-10 0 -10 -10" fill="none" stroke-width="5"/>
   <path d="M-60 -70 h70 q20 0 20 -16 q0 -14 -14 -14 q-12 0 -12 12 M-50 -46 h86 q18 0 18 14 q0 14 -14 14 q-10 0 -10 -10" fill="none" stroke="#cfe8f3" stroke-width="2"/>
   <path d="M-30 -96 q6 -8 14 -6 q-2 10 -14 6z M40 -70 q8 -6 14 0 q-6 8 -14 0z" fill="#5fae5a" stroke-width="2"/>`,'low');
+add('nieve',()=>`<path d="M-50 -100 q-18 0 -16 -16 q2 -16 20 -14 q4 -22 28 -20 q18 -18 38 -2 q22 -4 26 16 q18 4 14 20 q-4 16 -20 16 z" fill="#fff"/>
+  ${[[-36,-70],[-10,-56],[18,-72],[40,-52],[-30,-34],[4,-28],[30,-20]].map(([x,y])=>`<g transform="translate(${x} ${y})"><path d="M0 -8 V8 M-7 -4 L7 4 M-7 4 L7 -4" stroke="#9fc6ec" stroke-width="3"/><path d="M0 -8 V8 M-7 -4 L7 4 M-7 4 L7 -4" stroke="#fff" stroke-width="1.2"/></g>`).join('')}`,'low');
 add('estrella',()=>`<path d="M0 -110 l14 30 l32 4 l-24 22 l7 32 l-29 -16 l-29 16 l7 -32 l-24 -22 l32 -4z" fill="#ffd54d"/>${face(0,-66,8)}${sparkle(40,-112,'#fff6c8')}${sparkle(-44,-100,'#fff6c8',.7)}`,'low');
 add('arcoiris',()=>R(6,i=>`<path d="M${-80+i*7} -10 A${80-i*7} ${80-i*7} 0 0 1 ${80-i*7} -10" fill="none" stroke="${['#e5484d','#f59e1b','#ffd54d','#7cc48a','#4f7fc9','#7a5cc7'][i]}" stroke-width="8"/>`)
   +`<path d="M-80 -10 A80 80 0 0 1 80 -10 M-38 -10 A38 38 0 0 1 38 -10" fill="none" stroke-width="2"/><path d="M-96 -6 q-10 -16 6 -20 q4 -12 18 -8 q12 -4 16 8 q12 2 8 16z M60 -6 q-6 -16 8 -18 q6 -12 18 -6 q14 -2 14 10 q10 4 4 14z" fill="#fff"/>`,'low');

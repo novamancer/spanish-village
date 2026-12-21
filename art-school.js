@@ -56,7 +56,7 @@ Object.entries(NUMS).forEach(([id,n],i)=>add(id,()=>{
 },()=>cobweb(-50,-148)));
 
 /* ---- Unit 6: colors. A pot of each paint with a brush. ---- */
-const COLS = {rojo:'#e5484d',azul:'#3f78b8',amarillo:'#ffd54d',verde:'#5fae5a',anaranjado:'#f59e1b',morado:'#7a5cc7',rosa:'#ef5fa0',blanco:'#ffffff',negro:'#3a302b',gris:'#a3a6ab',cafe_c:'#8a5a36'};
+const COLS = {rojo:'#e5484d',azul:'#3f78b8',amarillo:'#ffd54d',verde:'#5fae5a',anaranjado:'#f59e1b',morado:'#7a5cc7',rosa:'#ef5fa0',blanco:'#ffffff',negro:'#3a302b',gris:'#a3a6ab',cafe_c:'#8a5a36',azulcielo:'#8fcdf2'};
 const pot = c => `<path d="M-34 -70 L-28 0 H28 L34 -70 Z" fill="#e9eef2"/><path d="M-30 -40 H30" stroke="#cfd5dc" stroke-width="3"/><ellipse cx="0" cy="-70" rx="34" ry="9" fill="${c}"/>
   <path d="M-34 -70 q4 18 10 20 q4 0 4 -12 q6 30 12 30 q6 0 6 -30 q8 22 14 20 q6 -2 6 -16" fill="${c}" stroke-width="2.6"/>
   <path d="M6 -74 L34 -128" stroke="#c98a55" stroke-width="6"/><path d="M6 -74 L34 -128" stroke="${L}" stroke-width="1.4"/><path d="M2 -66 l2 -14 l10 4 z" fill="${c}" stroke-width="2"/>`;

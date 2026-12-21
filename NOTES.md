@@ -4,6 +4,9 @@ One short note per build, newest first. Live game: https://novamancer.github.io/
 
 **North star: language manifests the world.** Every word you learn appears in a living village. The village starts as an empty plaza and is built word by word, so playing it is accidentally immersive.
 
+## Build 3.1 (Dec 21 2026): the missing basics
+Lia asked whether every color, the basic weather and the basic food were in, and said yes to adding the gaps against Japanese Village's sets. 11 new words, each with its own art: **azul cielo** (the Japanese set's light blue), **la nieve**, and at the fonda **el té, el chocolate, la miel, la fruta, las verduras, el jamón, los camarones, la sal, el azúcar**. Now 287 words: 158 in Spanish 101, 129 in Spanish 102. sw sv-build3-1.
+
 ## Build 3 (Dec 21 2026): Spanish 101 and 102
 **The full first-year word sets, with a picture for every word, and every word appearing in the village.** Lia asked on Dec 20 for full Spanish 101 and 102 sets like the Japanese ones, with art, and said yes to building them. Matched in scope to Japanese Village's word sets (about 260 words there without the rail lines): Spanish Village now has **276 words**, 156 in Spanish 101 and 120 in Spanish 102, in 18 units that follow the usual order of a first-year course. The 20 words from builds 1 and 2 are units 1 and 2. Still a Coyoacán-like colonia in Mexico City, in Mexican Spanish.
 
