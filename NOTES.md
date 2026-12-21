@@ -4,6 +4,14 @@ One short note per build, newest first. Live game: https://novamancer.github.io/
 
 **North star: language manifests the world.** Every word you learn appears in a living village. The village starts as an empty plaza and is built word by word, so playing it is accidentally immersive.
 
+## Build 4 (Dec 21 2026): music, art and humor
+Lia, Dec 21: Spanish is full of music, art and humor, and the game should show it, livelier than the quieter Japanese Village.
+- **Music you can hear** (made in the page with WebAudio, no sound files): a marimba jingle when a word arrives, a sparkle when you mend, a coin sound when you pay. Musical things play when you tap them (and on arrival), with a **♪ ¡Música!** button on their card: the kiosko and the trajinera play a marimba waltz, the mariachi a trumpet fanfare over a guitarrón, the guitar strums, el bailar and la fiesta play a cumbia beat with a güiro, el cantar sings, birds chirp, the hummingbird hums, fireworks whistle and pop, the piñata toots a party horn. Settings: **♪ Turn sounds off / on**.
+- **Music you can see:** notes float up over the musical things, and the neighbors (people in the parque and the calle, the family at home, the vendors, the dog) dance in place to the beat, each a little out of step. The doctor and the teacher keep still.
+- **Art:** two strings of papel picado across the plaza once la plaza is learned, and magenta bugambilia on the walls around the colonia.
+- **Humor:** tap a neighbor and **Cuéntame un chiste** tells one of 14 classic Mexican kids' jokes: the question is read aloud, ¿Qué? reveals the punchline, and the pun is explained in English (¿Qué le dijo un pez a otro pez? ¡Nada!). About 4 mends in 10 end with a **dicho** in the toast (Al mal tiempo, buena cara; Poco a poco se anda lejos; Camarón que se duerme...).
+- sw sv-build4-0; new file `fiesta.js`.
+
 ## Build 3.1 (Dec 21 2026): the missing basics
 Lia asked whether every color, the basic weather and the basic food were in, and said yes to adding the gaps against Japanese Village's sets. 11 new words, each with its own art: **azul cielo** (the Japanese set's light blue), **la nieve**, and at the fonda **el té, el chocolate, la miel, la fruta, las verduras, el jamón, los camarones, la sal, el azúcar**. Now 287 words: 158 in Spanish 101, 129 in Spanish 102. sw sv-build3-1.
 

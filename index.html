@@ -77,6 +77,13 @@ footer{padding:8px 14px 12px;display:flex;flex-direction:column;gap:8px}
 #shopBtn{background:#f7a8c0}
 .coins{display:grid;grid-template-columns:repeat(4,1fr);gap:6px}
 @keyframes jet{0%,100%{opacity:.55}50%{opacity:1}}
+/* build 4: the neighbors dance, and notes float up from the music */
+.thing.dancer .bob{animation:dance .86s ease-in-out infinite}
+@keyframes dance{0%,100%{transform:translateY(0) rotate(-3deg)}25%{transform:translateY(-6px) rotate(0)}50%{transform:translateY(0) rotate(3deg)}75%{transform:translateY(-6px) rotate(0)}}
+.note-f{animation:notefloat 3.9s ease-out infinite;transform-box:fill-box;transform-origin:center}
+@keyframes notefloat{0%{opacity:0;transform:translate(0,20px) rotate(-10deg)}15%{opacity:1}70%{opacity:.9}100%{opacity:0;transform:translate(14px,-46px) rotate(12deg)}}
+.thing.worn .notes{display:none}
+.thing.playing .art{animation:mend .5s ease 3}
 .tag{pointer-events:none}
 .tag rect{fill:#fffaf0;stroke:#5b4636;stroke-width:2.5}
 .tag text{font:800 20px ui-rounded,"Nunito",system-ui,sans-serif;fill:#4a382c;text-anchor:middle}
@@ -175,9 +182,10 @@ textarea{width:100%;min-height:90px;font:14px/1.3 ui-monospace,monospace;border:
 <script src="art-school.js"></script>
 <script src="art-home.js"></script>
 <script src="art-colonia.js"></script>
+<script src="fiesta.js"></script>
 <script>
 'use strict';
-const BUILD = 'Build 3.1 (Spanish 101 and 102)';
+const BUILD = 'Build 4 (music, art and humor)';
 const $ = id => document.getElementById(id);
 
 /* ============ WORDS ============
@@ -496,19 +504,20 @@ function drawVillage(){
     <path d="M-200 350 Q200 318 600 342 Q900 320 1700 348 L1700 700 L-200 700 Z" fill="#efe3c6"/>
     <g stroke="${L}" stroke-width="3" stroke-linejoin="round"><path d="M1230 372 h160 v-24 h-160 z" fill="#f0a77f"/><path d="M1230 348 h160" stroke="#c4683f" stroke-width="6"/><path d="M1230 348 h160" stroke="${L}" stroke-width="1.5"/></g>
     <path d="M480 525 Q600 440 740 455 Q900 470 1040 525 L1040 560 L480 560 Z" fill="#ead8b6" stroke="${L}" stroke-width="3" stroke-dasharray="1 10" stroke-linecap="round"/>
-    ${coloniaWings()}
+    ${coloniaWings()}${bugambilia(282,298,1.1)}${bugambilia(1070,292)}${bugambilia(-260,320,1.2)}${bugambilia(1530,392,.9)}${plazaGarlands()}
     ${[[120,330],[1450,340],[300,350],[860,345],[60,480],[1230,500],[1420,470]].map(([x,y])=>`<path d="M${x} ${y} l-4 -9 M${x} ${y} l0 -11 M${x} ${y} l4 -9" stroke="#9cbf7a" stroke-width="3" stroke-linecap="round" fill="none"/>`).join('')}`;
   drawItems(scene);
 }
 function drawItems(scene){
   const items = ORDER[view].filter(learned).map(id=>{
     const p=PLACE[id], worn=isDue(id), walker=p.wx?`style="--wx:${p.wx}px;--wd:${p.wd}"`:'';
-    const cls=['thing','t-'+id,worn?'worn':'',popId===id?'pop':'',mendId===id?'mend':''].join(' ');
+    const dance=DANCERS.has(id)&&['colonia','casa','fonda','mercado'].includes(view);
+    const cls=['thing','t-'+id,worn?'worn':'',popId===id?'pop':'',mendId===id?'mend':'',dance?'dancer':''].join(' ');
     const sparks = (popId===id||mendId===id) ? [[-30,-60],[30,-70],[0,-95],[-38,-20],[36,-26]].map(([x,y])=>`<path class="spark" d="M${x} ${y-7} l2 5 l5 2 l-5 2 l-2 5 l-2 -5 l-5 -2 l5 -2z" fill="#ffd54d" stroke="${L}" stroke-width="1.5"/>`).join('') : '';
     const showTag = (S.seen[id]||0) < 3; // a fresh word wears its name for its first few views, then the label fades
     const w=wordOf(id), tw=w.es.length*11+24;
     const tag = showTag ? `<g class="tag" transform="translate(0 ${p.tagUp?-138:18})${p.s<.8?` scale(${(.8/p.s).toFixed(2)})`:''}"><rect x="${-tw/2}" y="0" width="${tw}" height="30" rx="12"/><text x="0" y="22">${w.es}</text></g>` : '';
-    return `<g class="${cls}" data-id="${id}" transform="translate(${p.x} ${p.y}) scale(${p.s})"><g class="walk" ${walker}><g class="pop"><g class="bob"><rect x="-70" y="-160" width="140" height="170" fill="transparent" stroke="none"/><g class="art">${ART[id]()}</g></g>${sparks}</g></g>${tag}</g>`;
+    return `<g class="${cls}" data-id="${id}" transform="translate(${p.x} ${p.y}) scale(${p.s})"><g class="walk" ${walker}><g class="pop"><g class="bob"${dance?` style="${danceStyle(id)}"`:''}><rect x="-70" y="-160" width="140" height="170" fill="transparent" stroke="none"/><g class="art">${ART[id]()}</g>${worn?'':notesSVG(id)}</g>${sparks}</g></g>${tag}</g>`;
   }).join('');
   $('village').innerHTML = scene + items;
   popId=null; mendId=null;
@@ -711,7 +720,7 @@ function arrive(id){
   // pesos (build 2): el peso brings 50 to start; after that each new word earns 10
   let bonus=''; if(id==='peso') S.pesos+=50; else if(learned('peso')){ S.pesos+=10; bonus=' <small>+$10</small>'; } save();
   popId=id; if(homeOf(id)!==view){ view=homeOf(id); } render(); requestAnimationFrame(()=>scrollToThing(id)); speak(w.es);
-  toast(w.es,w.arrive+bonus,w.arriveEs);
+  toast(w.es,w.arrive+bonus,w.arriveEs); play('arrive'); if(MUSIC_OF[id]) setTimeout(()=>play(MUSIC_OF[id]),1500);
 }
 $('learnBtn').onclick=()=>{ const w=nextWord(); if(w) startLesson(w.id,'meet'); };
 
@@ -748,7 +757,7 @@ function openRepair(id, mode){
     miss=true; tries++; setNote(missLine(w,Math.min(tries,3)),'warm'); wobble(); if(tries>=2){ hintOn=true; paintHints(); }
   };
 }
-function mended(w,note){ closeSheet(); mendId=w.id; render(); speak(w.es); toast(w.es,'Good as new!'+(note?`<br><small>${note}</small>`:''),'¡Como nuevo!'); }
+function mended(w,note){ closeSheet(); mendId=w.id; render(); speak(w.es); play('mend'); toast(w.es,'Good as new!'+(note?`<br><small>${note}</small>`:'')+(Math.random()<.4?dichoLine():''),'¡Como nuevo!'); }
 
 /* ============ THE MERCADO: shopping in pesos (build 2) ============
    Modeled on Japanese Village's Go shopping: you are the customer. Ask for what is on your list (write it, or pick it),
@@ -876,7 +885,7 @@ function pay(item){
     if(s>S.pesos){ setNote(`You only have $${S.pesos}. Take some back.`,'warm'); wobble(); return; }
     if(s<price){ const left=price-s; speak(`Faltan ${pesosEs(left)}.`); setNote(`<span lang="es">Faltan ${left} pesos.</span> (${left} more to go)`,'warm'); wobble(); return; }
     $('payBtn').disabled=true; card.querySelectorAll('[data-c]').forEach(b=>b.disabled=true); $('tray').querySelectorAll('[data-k]').forEach(c=>c.onclick=null);
-    S.pesos-=price; addBasket(item.id); save(); hud();
+    S.pesos-=price; addBasket(item.id); save(); hud(); play('coin');
     const change=s-price, line=change?`¡Gracias, marchante! Su cambio: ${pesosEs(change)}.`:'¡Gracias, marchante!';
     speak(line);
     setNote(`<span lang="es">${change?`¡Gracias, marchante! Su cambio: ${change} pesos.`:'¡Gracias, marchante!'}</span><br><small style="font-weight:600">${change?'Thanks! Here is your change. ':''}Into your basket it goes.</small>`,'good');
@@ -910,11 +919,15 @@ function openInfo(id){
     <div class="row">${hearBtn(w)}</div>
     ${view==='colonia'&&Object.keys(DOORS).find(v=>DOORS[v]===id&&placeOpen(v))?`<button class="big" id="goIn" style="background:#f7a8c0">Go inside</button>`:''}
     <div class="note">Spanish ${unitOf(w).c} · ${unitOf(w).es}</div>
+    ${JOKERS.has(id)?'<button class="big" id="jokeBtn" style="background:#ffe29a">Cuéntame un chiste (tell me a joke)</button>':''}
+    ${MUSIC_OF[id]?'<button class="big" id="musicBtn" style="background:#c9b6ec">♪ ¡Música!</button>':''}
     ${id==='vendedora'&&shopReady()?'<button class="big" id="goShop" style="background:#f7a8c0">Buy something</button>':''}
     ${wordOf(id).price&&learned('peso')?`<div class="note">$${wordOf(id).price} each</div>`:''}
     <button class="big go" id="practiceBtn">Practice</button>`,false);
   speak(w.es);
   $('practiceBtn').onclick=()=>practice(id);
+  if(MUSIC_OF[id]){ setTimeout(()=>play(MUSIC_OF[id]),900); $('musicBtn').onclick=()=>play(MUSIC_OF[id]); }
+  if($('jokeBtn')) $('jokeBtn').onclick=()=>tellJoke(id);
   if($('goIn')) $('goIn').onclick=()=>goInside(Object.keys(DOORS).find(v=>DOORS[v]===id));
   if($('goShop')) $('goShop').onclick=()=>shopGame();
 }
@@ -953,6 +966,7 @@ $('menuBtn').onclick=()=>{
     <div class="note" style="text-align:left">Progress is saved on this phone. Copy the backup text somewhere safe to keep it.</div>
     <button class="big alt" id="backupBtn">Back up my village</button>
     <button class="big alt" id="restoreBtn">Restore from a backup</button>
+    <button class="big alt" id="muteBtn">${S.mute?'♪ Turn sounds on':'♪ Turn sounds off'}</button>
     <button class="big alt" id="wearBtn">Wear something down now (for testing)</button>
     <button class="big alt" id="pesoBtn">Add 50 pesos (for testing)</button>
     <button class="big alt" id="skipBtn">Learn the next 10 words (for testing)</button>
@@ -962,6 +976,7 @@ $('menuBtn').onclick=()=>{
   $('restoreBtn').onclick=()=>{ $('menuMore').innerHTML=`<textarea id="rs" placeholder="Paste a backup here"></textarea><button class="big go" id="rsGo" style="width:100%;margin-top:8px">Restore</button>`;
     $('rsGo').onclick=()=>{ try{ const d=JSON.parse($('rs').value); if(!d||typeof d.words!=='object') throw 0; S=d; if(!S.seen) S.seen={}; if(typeof S.pesos!=='number') S.pesos=0; save(); closeSheet(); render(); toast('','Village restored.'); }catch(e){ toast('','That backup could not be read.'); } }; };
   $('wearBtn').onclick=()=>{ const ids=Object.keys(S.words).filter(id=>!isDue(id)); if(!ids.length){ toast('','Learn a word first.'); return; } const id=ids[Math.floor(Math.random()*ids.length)]; S.words[id].due=now()-1000; save(); closeSheet(); render(); scrollToThing(id); };
+  $('muteBtn').onclick=()=>{ S.mute=!S.mute; save(); $('muteBtn').textContent=S.mute?'♪ Turn sounds on':'♪ Turn sounds off'; if(!S.mute) play('mend'); };
   $('pesoBtn').onclick=()=>{ S.pesos+=50; save(); hud(); toast('','+$50 pesos.'); };
   $('skipBtn').onclick=()=>{ let k=0, w; while(k<10&&(w=nextWord())){ learn(w.id); if(w.id==='peso') S.pesos+=50; k++; } save(); closeSheet(); render(); toast('',`${k} words learned.`); };
   $('resetBtn').onclick=()=>{ $('menuMore').innerHTML=`<div class="note warm">This empties the village and forgets every word.</div><button class="big" id="resetGo" style="width:100%;background:#f7a8a0">Yes, start over</button>`;
