@@ -4,6 +4,42 @@ One short note per build, newest first. Live game: https://novamancer.github.io/
 
 **North star: language manifests the world.** Every word you learn appears in a living village. The village starts as an empty plaza and is built word by word, so playing it is accidentally immersive.
 
+## Build 3 (Dec 21 2026): Spanish 101 and 102
+**The full first-year word sets, with a picture for every word, and every word appearing in the village.** Lia asked on Dec 20 for full Spanish 101 and 102 sets like the Japanese ones, with art, and said yes to building them. Matched in scope to Japanese Village's word sets (about 260 words there without the rail lines): Spanish Village now has **276 words**, 156 in Spanish 101 and 120 in Spanish 102, in 18 units that follow the usual order of a first-year course. The 20 words from builds 1 and 2 are units 1 and 2. Still a Coyoacán-like colonia in Mexico City, in Mexican Spanish.
+
+**Spanish 101**
+- 3 La gente y los saludos (14): la mujer, el hombre, la niña, el niño, el bebé, el amigo, la amiga, and hola, adiós, buenos días, gracias, por favor, de nada, perdón. Neighbors in a new parque at the west end of the colonia.
+- 4 La escuela (21): la escuela is a building on the calle and a door; inside are la maestra, el pizarrón, el libro, el cuaderno, el lápiz, la pluma, la goma, la mochila, la mesa, la silla, el mapa, el reloj, la ventana, la puerta, la computadora, el estudiante, el papel, la tarea, leer, escribir.
+- 5 Los números (13): uno to diez, veinte, cincuenta, cien, as flags along the top of the classroom wall (digits and dots).
+- 6 Los colores (12): el color, rojo, azul, amarillo, verde, anaranjado, morado, rosa, blanco, negro, gris, café (brown in Mexico), as paint pots.
+- 7 Los días (11): el lunes to el domingo, la semana, hoy, mañana, el calendario, as calendar pages with the day lit up in the week.
+- 8 La familia (11): la familia (a portrait), la mamá, el papá, la hermana, el hermano, la abuela, el abuelo, la tía, el tío, la prima, el primo. Inside your house: la casa (a starter word) becomes a door.
+- 9 El tiempo libre (15): el parque, la pelota, el fútbol, la bicicleta, la patineta, el columpio, el papalote, el globo, la guitarra, la alberca, jugar, correr, nadar, bailar, cantar.
+- 10 El tiempo y la naturaleza (15): la nube, la lluvia, el viento, la estrella, el arcoíris, el pájaro, la mariposa (a monarch), el volcán (Don Goyo), la hoja, la piedra, el pasto, and the four seasons as trees.
+- 11 La ropa (24): la tienda (a door) with la dependienta, el espejo, el probador and 21 clothes, including la playera, la chamarra, los huaraches, los lentes and el rebozo.
+
+**Spanish 102**
+- 12 La fonda (32): la fonda (a door), la mesera, el menú, tableware, Mexican food (tortilla, taco, quesadilla, tamal, frijoles, arroz, café de olla, tres leches...), la cuenta, comer, beber.
+- 13 Más del mercado (10): a second row of crates, all for sale: la manzana, la fresa, la sandía, la piña, la papa, la cebolla, la zanahoria, el elote, la lechuga, el nopal.
+- 14 La casa (29): four rooms (sala, cocina, recámara, baño) with their things, el refri, la regadera, la llave, el celular, and cocinar, limpiar, dormir.
+- 15 El cuerpo y la salud (21): el consultorio (a door), la doctora, el enfermero, 15 body parts as pictures on the wall, la medicina, el termómetro, la curita.
+- 16 La ciudad (13): along a new calle at the east end: la calle, el semáforo, el carro, el banco, el correo, la farmacia, la iglesia, la biblioteca, el museo, el cartero, la policía, el mariachi, el elotero.
+- 17 Las fiestas (9): la fiesta (papel picado), la piñata, la calavera, los fuegos artificiales, and at home el cumpleaños, la ofrenda, el regalo, la vela, los dulces.
+- 18 Xochimilco (6): el canal, la trajinera, el ajolote, el colibrí, el maguey, el bosque.
+
+**How it plays**
+- Same loop as before (meet, pick, write, mend). Words are learned in course order. The lesson card says which course a word is in, and a thing's card names its unit.
+- Words without a little word in front (greetings, numbers, colors, doing words) are checked as they are, with the same kind notes for a missing accent. Plurals (los zapatos, las botas) work like el/la. Pick choices come from the same unit.
+- New places, each like the mercado (a wall, a tiled floor, the door out on the left): **la escuela, mi casa, la tienda de ropa, la fonda, el consultorio**. A place opens once its door word is learned and its words begin. With one place open the button reads Mercado →; with more it reads **Go in →** and asks where. Tapping a door building in the colonia offers Go inside.
+- The colonia grows sideways: the parque and the canals to the west and the calle with its buildings to the east, shown once something there is learned or is next. A new player sees the same colonia as before.
+- **My words** now lists Spanish 101 and 102 unit by unit, with how many you know in each.
+- The status line names what comes next (for example *Next: Spanish 101, unit 4: La escuela*).
+- Notes on Mexican usage for many words (la pluma, la playera, la recámara, el refri, la papa vs el papá, Día de Muertos, Xochimilco...).
+- Settings has "Learn the next 10 words (for testing)".
+- The art and words live in their own files now: `vocab.js` (the word sets, units and rows) and `art-people.js`, `art-school.js`, `art-home.js`, `art-colonia.js` (pictures and the new places). The service worker caches them too.
+
+**Not yet:** travel (decided for later: walking the colonia, then the Metro or a pesero). Buying clothes or ordering at the fonda (only the mercado has a shopping game so far).
+
 ## Build 2 (Dec 20 2026): the mercado
 **The mercado is the first place you can go inside.** It's modeled on Japanese Village's shop and uses the same core loop. (Lia agreed on Dec 20: after the 11 starter words, the mercado comes next.)
 

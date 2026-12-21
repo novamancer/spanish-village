@@ -170,9 +170,14 @@ textarea{width:100%;min-height:90px;font:14px/1.3 ui-monospace,monospace;border:
   <div id="kbd"><div id="cands"></div><div id="keys"></div></div>
 </div>
 <div id="toast"></div>
+<script src="vocab.js"></script>
+<script src="art-people.js"></script>
+<script src="art-school.js"></script>
+<script src="art-home.js"></script>
+<script src="art-colonia.js"></script>
 <script>
 'use strict';
-const BUILD = 'Build 2 (the mercado)';
+const BUILD = 'Build 3 (Spanish 101 and 102)';
 const $ = id => document.getElementById(id);
 
 /* ============ WORDS ============
@@ -202,7 +207,10 @@ const WORDS = [
   {id:'aguacate', es:'el aguacate',  en:'the avocado',home:'mercado', price:18, arrive:'Avocados, one cut open to show it is ripe.', arriveEs:'¡Para el guacamole!'},
   {id:'jitomate', es:'el jitomate',  en:'the tomato', home:'mercado', price:6,  arrive:'Red tomatoes shine in their crate.',    arriveEs:'¡Jitomates bien rojos!'},
 ];
-const wordOf = id => WORDS.find(w => w.id === id);
+WORDS.forEach(w=>{ w.u = w.home==='mercado'?2:1; });
+WORDS.push(...VOCAB); // build 3: the full Spanish 101 and 102 sets (vocab.js)
+const WORD_BY = Object.fromEntries(WORDS.map(w=>[w.id,w]));
+const wordOf = id => WORD_BY[id];
 const homeOf = id => wordOf(id).home || 'colonia';
 const ITEMS = WORDS.filter(w => w.price).map(w => w.id); // what you can buy at the mercado
 // el agua: feminine, but takes el because it starts with a stressed a. Worth a note the first time.
@@ -212,8 +220,11 @@ const WORD_NOTE = {agua:'<b>agua</b> is a feminine word, but it says <b>el</b> a
   peso:'Prices in Mexico are written with <b>$</b>: $12 is doce pesos.',
   limon:'In Mexico <b>el limón</b> is the small green lime, the one squeezed on everything.',
   jitomate:'In Mexico City a red tomato is <b>el jitomate</b>. (<b>tomate</b> there means the green tomatillo.)'};
-const article = w => w.es.split(' ')[0];
-const bare = w => w.es.split(' ').slice(1).join(' ');
+Object.assign(WORD_NOTE, VOCAB_NOTE);
+// Words without a little word in front (greetings, numbers, colors, doing words) are written just as they are.
+const article = w => w.noart ? '' : w.es.split(' ')[0];
+const bare = w => w.noart ? w.es : w.es.split(' ').slice(1).join(' ');
+const unitOf = w => UNITS.find(u=>u.id===w.u);
 
 /* ============ SAVE ============ (same shape as Japanese Village: one save in localStorage, a clock offset per village) */
 const KEY = 'spanishVillage.save.v1';
@@ -252,6 +263,12 @@ function check(w, text){
   const t=tidy(text); if(!t) return {ok:false};
   const full=w.es, b=bare(w), art=article(w);
   if(t===full) return {ok:true};
+  if(w.noart){
+    if(plain(t)!==plain(tidy(full))) return {ok:false};
+    if(t===tidy(full)) return {ok:true};
+    const marks=[...full].filter(c=>c!==plain(c));
+    return {ok:true, note:`Mind the ${marks.map(c=>`<b>${c}</b>`).join(' and ')}: <b>${full}</b>.`};
+  }
   const words=t.split(' '), lastPart=words.slice(-b.split(' ').length).join(' '), lead=words.length>b.split(' ').length?words[0]:'';
   const arts=['el','la','los','las','un','una'];
   if(lead && !arts.includes(lead) && t!==full) return {ok:false};
@@ -398,6 +415,7 @@ const ART = {
 // a wooden crate front for the fruit, drawn over the bottom of the pile
 function crate(){ return `<rect x="-50" y="-40" width="100" height="40" fill="#c99a6b"/><path d="M-50 -27 H50 M-50 -14 H50" fill="none" stroke="#a47a55" stroke-width="2"/><path d="M-50 -40 v40 M50 -40 v40" stroke-width="4"/>${crack(-40,-34)}${crack(20,-30)}${cobweb(-50,-40)}`; }
 const pile = (pts,f) => pts.map(([x,y])=>f(x,y)).join('');
+Object.assign(ART, ART2); // build 3: a picture for every word in Spanish 101 and 102 (art-*.js)
 const pictureSVG = (id,worn) => `<svg viewBox="-90 -175 180 190" class="${worn?'worn':''}"><g class="art">${ART[id]()}</g></svg>`;
 
 // Where each thing lives. y is the ground line under it; sky things float.
@@ -411,10 +429,36 @@ const PLACE = {
   mango:{x:290,y:450,s:1}, platano:{x:430,y:440,s:1}, naranja:{x:570,y:455,s:1},
   chile:{x:1030,y:445,s:1}, limon:{x:1165,y:455,s:1}, aguacate:{x:1300,y:445,s:1}, jitomate:{x:1430,y:455,s:1},
 };
+// Build 3: the rest of the words are placed by row (ROWSPEC in vocab.js), spread evenly in word order.
+(()=>{ const groups={}; VOCAB.forEach(w=>{ const k=w.home+'.'+w.r; (groups[k]=groups[k]||[]).push(w); });
+  for(const k in groups){ const [home,r]=k.split('.'), sp=ROWSPEC[home][r], ws=groups[k], n=ws.length, [a,b]=sp.x;
+    ws.forEach((w,i)=>{ const x=Math.round(a+(i+.5)*(b-a)/n), y=Array.isArray(sp.y)?sp.y[i%sp.y.length]:sp.y;
+      PLACE[w.id]={x,y,s:sp.s,tagUp:sp.tag==='up'}; }); } })();
+PLACE.volcan.s=1.15; PLACE.iglesia.s=.74;
 // drawing order, back to front, for each place
 const ORDER = {colonia:['sol','luna','panaderia','casa','arbol','flor','gato','plaza','mercado','agua','perro'],
   mercado:['vendedora','platano','chile','aguacate','mango','naranja','limon','jitomate','peso']};
-// Where you are: out in the colonia, or inside the mercado (build 2). Travel farther out comes later.
+VOCAB.slice().sort((a,b)=>PLACE[a.id].y-PLACE[b.id].y).forEach(w=>{ const o=ORDER[w.home]=ORDER[w.home]||[]; if(w.r==='sky') o.unshift(w.id); else o.push(w.id); });
+// Where you are: out in the colonia, or inside one of its places (build 2: the mercado; build 3: school, home, shop, fonda, doctor).
+// Travel farther out comes later.
+const PLACES = {
+  colonia:    {es:'La colonia',         short:'Colonia',     x:[-1500,3000], start:750},
+  mercado:    {es:'El mercado',         short:'Mercado',     x:[0,1500],  start:750, hi:'¡Pásele, marchante!', hiEn:'Welcome to the mercado.'},
+  escuela:    {es:'La escuela',         short:'Escuela',     x:[0,2400],  start:700, hi:'¡Buenos días, clase!', hiEn:'Welcome to the school.'},
+  casa:       {es:'Mi casa',            short:'Casa',        x:[0,3450],  start:700, hi:'¡Mi casa es tu casa!', hiEn:'Welcome home.'},
+  tienda:     {es:'La tienda de ropa',  short:'Tienda',      x:[0,2150],  start:700, hi:'¡Bienvenidos!', hiEn:'Welcome to the clothing shop.'},
+  fonda:      {es:'La fonda',           short:'Fonda',       x:[0,2400],  start:700, hi:'¡Pásele a comer!', hiEn:'Welcome to the fonda.'},
+  consultorio:{es:'El consultorio',     short:'Consultorio', x:[0,1800],  start:700, hi:'¡Buenas tardes!', hiEn:'Welcome to the doctor\'s office.'},
+};
+// A place is open once its door word is learned and its words have begun (or are next).
+const placeOpen = v => v!=='colonia' && learned(DOORS[v]) && (WORDS.some(w=>homeOf(w.id)===v&&learned(w.id)) || (()=>{ const n=nextWord(); return !!n&&homeOf(n.id)===v; })());
+const openPlaces = () => Object.keys(PLACES).filter(placeOpen);
+// The colonia's wings (parque to the west, calle to the east) show once something there is learned or next.
+function viewBox(){
+  if(view!=='colonia'){ const [a,b]=PLACES[view].x; return [a,b]; }
+  const nx=nextWord(), ids=WORDS.filter(w=>homeOf(w.id)==='colonia'&&(learned(w.id)||w===nx)&&w.r!=='sky').map(w=>PLACE[w.id].x);
+  return [ids.some(x=>x<0)?-1500:0, ids.some(x=>x>1500)?3000:1500];
+}
 let view='colonia';
 let popId=null, mendId=null;
 // The mercado inside: salmon walls, papel picado overhead, a tiled floor, the door back out to the plaza on the left.
@@ -440,9 +484,11 @@ function mercadoScene(){
     ${basketSVG()}`;
 }
 function drawVillage(){
+  const [x0,x1]=viewBox(), sv=$('village'); sv.setAttribute('viewBox',`${x0} -160 ${x1-x0} 720`); sv.style.aspectRatio=`${x1-x0}/720`;
   if(view==='mercado') return drawItems(mercadoScene());
+  if(SCENES[view]) return drawItems(SCENES[view](PLACES[view].x[1]));
   const scene = `<defs><linearGradient id="sky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#cde9f6"/><stop offset="1" stop-color="#fdf3e1"/></linearGradient></defs>
-    <rect x="-200" y="-400" width="1900" height="1100" fill="#fdf3e1"/><rect x="-200" y="-400" width="1900" height="700" fill="url(#sky)"/>
+    <rect x="-1800" y="-400" width="5200" height="1100" fill="#fdf3e1"/><rect x="-1800" y="-400" width="5200" height="700" fill="url(#sky)"/>
     <path d="M-200 290 L80 200 L220 250 L420 150 L520 175 L600 140 L700 190 L1000 230 L1180 170 L1300 205 L1700 260 L1700 400 L-200 400 Z" fill="#c9d6c4" opacity=".7"/>
     <path d="M582 148 L600 140 L618 150 L608 156 L598 150 L590 156 Z M406 157 L420 150 L436 160 L426 164 L418 158 L410 163 Z" fill="#fbfdff" opacity=".9"/>
     <g class="city" opacity=".85"><rect x="-10" y="215" width="40" height="85" fill="#b8c3cf"/><rect x="26" y="190" width="30" height="110" fill="#b8c3cf"/><rect x="52" y="232" width="44" height="68" fill="#b8c3cf"/><rect x="92" y="206" width="26" height="94" fill="#b8c3cf"/><rect x="1380" y="222" width="36" height="78" fill="#b8c3cf"/><rect x="1412" y="196" width="28" height="104" fill="#b8c3cf"/><rect x="1474" y="214" width="40" height="86" fill="#b8c3cf"/><rect x="1506" y="236" width="30" height="64" fill="#b8c3cf"/><path d="M1444 300 V150 l7 -12 l7 12 V300 Z" fill="#a9b5c2"/><path d="M1451 138 V118" stroke="#a9b5c2" stroke-width="3"/><path d="M4 235 h6" stroke="#dde4ea" stroke-width="3"/><path d="M34 210 h6" stroke="#dde4ea" stroke-width="3"/><path d="M34 226 h6" stroke="#dde4ea" stroke-width="3"/><path d="M62 250 h6" stroke="#dde4ea" stroke-width="3"/><path d="M1390 240 h6" stroke="#dde4ea" stroke-width="3"/><path d="M1420 215 h6" stroke="#dde4ea" stroke-width="3"/><path d="M1420 232 h6" stroke="#dde4ea" stroke-width="3"/><path d="M1484 232 h6" stroke="#dde4ea" stroke-width="3"/></g>
@@ -450,6 +496,7 @@ function drawVillage(){
     <path d="M-200 350 Q200 318 600 342 Q900 320 1700 348 L1700 700 L-200 700 Z" fill="#efe3c6"/>
     <g stroke="${L}" stroke-width="3" stroke-linejoin="round"><path d="M1230 372 h160 v-24 h-160 z" fill="#f0a77f"/><path d="M1230 348 h160" stroke="#c4683f" stroke-width="6"/><path d="M1230 348 h160" stroke="${L}" stroke-width="1.5"/></g>
     <path d="M480 525 Q600 440 740 455 Q900 470 1040 525 L1040 560 L480 560 Z" fill="#ead8b6" stroke="${L}" stroke-width="3" stroke-dasharray="1 10" stroke-linecap="round"/>
+    ${coloniaWings()}
     ${[[120,330],[1450,340],[300,350],[860,345],[60,480],[1230,500],[1420,470]].map(([x,y])=>`<path d="M${x} ${y} l-4 -9 M${x} ${y} l0 -11 M${x} ${y} l4 -9" stroke="#9cbf7a" stroke-width="3" stroke-linecap="round" fill="none"/>`).join('')}`;
   drawItems(scene);
 }
@@ -460,7 +507,7 @@ function drawItems(scene){
     const sparks = (popId===id||mendId===id) ? [[-30,-60],[30,-70],[0,-95],[-38,-20],[36,-26]].map(([x,y])=>`<path class="spark" d="M${x} ${y-7} l2 5 l5 2 l-5 2 l-2 5 l-2 -5 l-5 -2 l5 -2z" fill="#ffd54d" stroke="${L}" stroke-width="1.5"/>`).join('') : '';
     const showTag = (S.seen[id]||0) < 3; // a fresh word wears its name for its first few views, then the label fades
     const w=wordOf(id), tw=w.es.length*11+24;
-    const tag = showTag ? `<g class="tag" transform="translate(0 ${p.tagUp?-138:18})"><rect x="${-tw/2}" y="0" width="${tw}" height="30" rx="12"/><text x="0" y="22">${w.es}</text></g>` : '';
+    const tag = showTag ? `<g class="tag" transform="translate(0 ${p.tagUp?-138:18})${p.s<.8?` scale(${(.8/p.s).toFixed(2)})`:''}"><rect x="${-tw/2}" y="0" width="${tw}" height="30" rx="12"/><text x="0" y="22">${w.es}</text></g>` : '';
     return `<g class="${cls}" data-id="${id}" transform="translate(${p.x} ${p.y}) scale(${p.s})"><g class="walk" ${walker}><g class="pop"><g class="bob"><rect x="-70" y="-160" width="140" height="170" fill="transparent" stroke="none"/><g class="art">${ART[id]()}</g></g>${sparks}</g></g>${tag}</g>`;
   }).join('');
   $('village').innerHTML = scene + items;
@@ -469,30 +516,39 @@ function drawItems(scene){
 function hud(){
   const n=Object.keys(S.words).length; $('count').textContent=n; $('countlbl').textContent=n===1?'word':'words';
   $('pesoPill').hidden=!learned('peso'); $('pesos').textContent=S.pesos;
-  document.querySelector('header h1').textContent = view==='mercado' ? 'El mercado' : 'Spanish Village';
-  const st=$('status'), due=Object.keys(S.words).filter(isDue), next=WORDS.find(w=>!learned(w.id));
-  const here=due.filter(id=>homeOf(id)===view), there=due.length-here.length;
+  document.querySelector('header h1').textContent = view==='colonia' ? 'Spanish Village' : PLACES[view].es;
+  const st=$('status'), due=Object.keys(S.words).filter(isDue), next=nextWord();
+  const here=due.filter(id=>homeOf(id)===view), there=due.filter(id=>homeOf(id)!==view);
+  const where=v=>v==='colonia'?'out in the colonia':`in ${PLACES[v].es.replace(/^(El|La|Mi) /,m=>m.toLowerCase())}`;
   if(!n){ st.textContent='The colonia is quiet. Learn your first word to bring it to life.'; st.className=''; }
   else if(here.length){ st.textContent=here.length===1?'Something is wearing down. Tap it to mend it.':`${here.length} things are wearing down. Tap one to mend it.`; st.className='due'; }
-  else if(there){ st.textContent=view==='mercado'?'Something out in the colonia is wearing down. Tap here to go mend it.':'Something in the mercado is wearing down. Tap here to go mend it.'; st.className='due'; }
-  else if(!next){ st.textContent='You know every word so far. More of the city is coming!'; st.className=''; }
-  else if(view==='colonia' && next.home==='mercado'){ st.textContent=learned('vendedora')?'New words are waiting in the mercado.':'The mercado is open. Go inside to learn its words!'; st.className=''; }
-  else if(view==='mercado' && !learned('peso') && learned('vendedora')){ st.textContent='Learn a few more words and you can shop here.'; st.className=''; }
+  else if(there.length){ st.textContent=`Something ${where(homeOf(there[0]))} is wearing down. Tap here to go mend it.`; st.className='due'; }
+  else if(!next){ st.textContent='You know every word in Spanish 101 and 102. ¡Felicidades!'; st.className=''; }
+  else if(view==='mercado' && !learned('peso') && learned('vendedora') && next.home==='mercado'){ st.textContent='Learn a few more words and you can shop here.'; st.className=''; }
   else if(view==='mercado' && shopReady()){ st.textContent='Everything is fresh. Tap Shop to buy something.'; st.className=''; }
-  else { st.textContent='Everything is in good shape.'; st.className=''; }
+  else { const u=unitOf(next); st.textContent=`Next: Spanish ${u.c}, unit ${u.id}: ${u.es}${homeOf(next.id)!==view?` (${where(homeOf(next.id))})`:''}`; st.className=''; }
   const sb=$('shopBtn'); sb.hidden=!(view==='mercado'&&shopReady());
-  const pb=$('placeBtn'); pb.hidden=!learned('mercado'); pb.textContent=view==='mercado'?'← Plaza':'Mercado →';
+  const pb=$('placeBtn'), op=openPlaces(); pb.hidden=view==='colonia'&&!op.length;
+  pb.textContent = view!=='colonia' ? '← Colonia' : op.length===1 ? `${PLACES[op[0]].short} →` : 'Go in →';
   const b=$('learnBtn'); b.disabled=!next; b.textContent=next?(sb.hidden?'Learn a new word':'New word'):'All words learned';
 }
-function setView(v){ if(view===v) return; view=v; render(); const st=$('stage'); st.scrollLeft=(st.scrollWidth-st.clientWidth)/2; }
-$('placeBtn').onclick=()=>{ setView(view==='mercado'?'colonia':'mercado'); if(view==='mercado') toast('¡Pásele, marchante!','Welcome to the mercado.'); };
+function setView(v){ if(view===v) return; view=v; render(); const st=$('stage'), [x0,x1]=viewBox(); st.scrollLeft=Math.max(0,(PLACES[v].start-x0)*$('village').clientWidth/(x1-x0)-st.clientWidth/2); }
+function goInside(v){ closeSheet(); setView(v); const p=PLACES[v]; if(p.hi) toast(p.hi,p.hiEn); }
+// Going in: one open place goes straight there; more than one asks where to go, each with its door's picture.
+$('placeBtn').onclick=()=>{
+  if(view!=='colonia') return setView('colonia');
+  const op=openPlaces(); if(op.length===1) return goInside(op[0]);
+  openSheet(`<div class="ctop"><span class="step">Where to?</span>${closeBtn}</div>
+    <div class="wordlist">${op.map(v=>`<button data-v="${v}"><svg viewBox="-90 -175 180 190" style="width:48px;height:48px;flex:none"><g class="art">${ART[DOORS[v]]()}</g></svg><span lang="es">${PLACES[v].es}</span></button>`).join('')}</div>`,false);
+  card.querySelectorAll('[data-v]').forEach(b=>b.onclick=()=>goInside(b.dataset.v));
+};
 function render(){ capWear(); drawVillage(); hud(); }
 $('village').addEventListener('click',e=>{
   if(e.target.closest('[data-go]')) return setView('colonia');
   if(e.target.closest('.basket')) return showBasket();
   const g=e.target.closest('.thing'); if(!g) return; const id=g.dataset.id; if(isDue(id)) openRepair(id); else openInfo(id); });
 $('status').onclick=()=>{ const due=Object.keys(S.words).filter(isDue), d=due.find(id=>homeOf(id)===view)||due[0]; if(d){ scrollToThing(d); openRepair(d); } };
-function scrollToThing(id){ if(homeOf(id)!==view) setView(homeOf(id)); const st=$('stage'), sv=$('village'), p=PLACE[id]; if(!p) return; const scale=sv.clientWidth/1500; st.scrollTo({left:Math.max(0,p.x*scale-st.clientWidth/2),behavior:'smooth'}); }
+function scrollToThing(id){ if(homeOf(id)!==view) setView(homeOf(id)); const st=$('stage'), sv=$('village'), p=PLACE[id]; if(!p) return; const [x0,x1]=viewBox(), scale=sv.clientWidth/(x1-x0); st.scrollTo({left:Math.max(0,(p.x-x0)*scale-st.clientWidth/2),behavior:'smooth'}); }
 
 /* ============ TOAST ============ */
 let toastT;
@@ -508,7 +564,7 @@ sheet.addEventListener('click',e=>{ if(e.target===sheet&&Date.now()-lastKeyAt>70
 card.addEventListener('click',e=>{ const s=e.target.closest('[data-say]'); if(s){ speak(s.dataset.say); return; } if(e.target.closest('[data-close]')) closeSheet(); });
 const closeBtn=`<button class="iconbtn" data-close aria-label="Close"><svg width="18" height="18" viewBox="0 0 24 24" stroke="${L}" stroke-width="3" stroke-linecap="round"><path d="M5 5l14 14M19 5L5 19"/></svg></button>`;
 const hearBtn=w=>synth?`<button class="hear" data-say="${w.es}" aria-label="Hear it"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="${L}" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9h4l5-4v14l-5-4H4z" fill="#fff"/><path d="M16 9q2 3 0 6M19 6q5 6 0 12"/></svg>Hear it</button>`:'';
-const wordHTML=w=>`<div class="word" lang="es"><span class="art-el">${article(w)}</span>${bare(w)}</div>`;
+const wordHTML=w=>`<div class="word" lang="es"${w.es.length>14?' style="font-size:34px"':''}>${w.noart?'':`<span class="art-el">${article(w)}</span>`}${bare(w)}</div>`;
 function setNote(h,cls){ const n=$('note'); if(n){ n.innerHTML=h; n.className='note '+(cls||''); } }
 function wobble(){ const f=card.querySelector('.field')||$('note'); if(!f) return; f.classList.remove('wobble'); void f.offsetWidth; f.classList.add('wobble'); }
 
@@ -607,14 +663,14 @@ function missLine(w,tries){
   return `It's <b>${w.es}</b>. Follow the glowing keys.`;
 }
 // The other two choices come from the same place (colonia or mercado), so a choice is never a giveaway.
-function pickOptions(w){ return [w,...WORDS.filter(x=>x.id!==w.id&&homeOf(x.id)===homeOf(w.id)).sort(()=>Math.random()-.5).slice(0,2)].sort(()=>Math.random()-.5); }
+function pickOptions(w){ return [w,...WORDS.filter(x=>x.id!==w.id&&x.u===w.u).sort(()=>Math.random()-.5).slice(0,2)].sort(()=>Math.random()-.5); }
 
 /* ============ LESSON: meet it, pick it, write it ============ */
 function nextWord(){ return WORDS.find(w=>!learned(w.id)); }
 function startLesson(id,step){
   const w=wordOf(id); currentWord=w;
   if(step==='meet'){
-    openSheet(`<div class="ctop"><span class="step">New word · 1 of 3</span>${closeBtn}</div>
+    openSheet(`<div class="ctop"><span class="step">New word · 1 of 3 · Spanish ${unitOf(w).c}</span>${closeBtn}</div>
       <div class="pic">${pictureSVG(id)}</div>${wordHTML(w)}
       ${gloss(id)?`<div class="en">${gloss(id)}</div>`:''}
       ${WORD_NOTE[id]?`<div class="note">${WORD_NOTE[id]}</div>`:''}
@@ -654,7 +710,7 @@ function arrive(id){
   const w=wordOf(id); closeSheet(); learn(id);
   // pesos (build 2): el peso brings 50 to start; after that each new word earns 10
   let bonus=''; if(id==='peso') S.pesos+=50; else if(learned('peso')){ S.pesos+=10; bonus=' <small>+$10</small>'; } save();
-  popId=id; if(homeOf(id)!==view){ view=homeOf(id); } render(); scrollToThing(id); speak(w.es);
+  popId=id; if(homeOf(id)!==view){ view=homeOf(id); } render(); requestAnimationFrame(()=>scrollToThing(id)); speak(w.es);
   toast(w.es,w.arrive+bonus,w.arriveEs);
 }
 $('learnBtn').onclick=()=>{ const w=nextWord(); if(w) startLesson(w.id,'meet'); };
@@ -739,7 +795,7 @@ function addBasket(id){ if(!S.basket||S.basket.day!==today()) S.basket={day:toda
 function basketSVG(){
   const it=basketItems(), ids=Object.keys(it); if(!ids.length) return '';
   const fruit={mango:'#f7b538',platano:'#ffd54d',naranja:'#f59e1b',chile:'#e5484d',limon:'#8cc63f',aguacate:'#3f6b2a',jitomate:'#e5484d'};
-  const dots=ids.flatMap(id=>Array(Math.min(it[id],3)).fill(fruit[id])).slice(0,9);
+  const dots=ids.flatMap(id=>Array(Math.min(it[id],3)).fill(fruit[id]||wordOf(id).color||'#e9a94f')).slice(0,9);
   return `<g class="basket" transform="translate(175 515)" style="cursor:pointer">${G(`${dots.map((c,k)=>`<circle cx="${-24+(k%5)*12}" cy="${-34-Math.floor(k/5)*10}" r="8" fill="${c}" stroke-width="2"/>`).join('')}
     <path d="M-30 -30 q30 -44 60 0" fill="none" stroke-width="5"/><path d="M-30 -30 q30 -44 60 0" fill="none" stroke="#d9a45b" stroke-width="2"/>
     <path d="M-36 -32 L-28 0 H28 L36 -32 Z" fill="#d9a45b"/><path d="M-34 -20 H34 M-31 -9 H31" fill="none" stroke="#a8702f" stroke-width="2"/>`)}
@@ -852,13 +908,14 @@ function openInfo(id){
   openSheet(`<div class="ctop"><span class="step">In your village</span>${closeBtn}</div>
     <div class="pic">${pictureSVG(id)}</div>${wordHTML(w)}
     <div class="row">${hearBtn(w)}</div>
-    ${id==='mercado'&&view==='colonia'?'<button class="big" id="goIn" style="background:#f7a8c0">Go inside the mercado</button>':''}
+    ${view==='colonia'&&Object.keys(DOORS).find(v=>DOORS[v]===id&&placeOpen(v))?`<button class="big" id="goIn" style="background:#f7a8c0">Go inside</button>`:''}
+    <div class="note">Spanish ${unitOf(w).c} · ${unitOf(w).es}</div>
     ${id==='vendedora'&&shopReady()?'<button class="big" id="goShop" style="background:#f7a8c0">Buy something</button>':''}
     ${wordOf(id).price&&learned('peso')?`<div class="note">$${wordOf(id).price} each</div>`:''}
     <button class="big go" id="practiceBtn">Practice</button>`,false);
   speak(w.es);
   $('practiceBtn').onclick=()=>practice(id);
-  if($('goIn')) $('goIn').onclick=()=>{ closeSheet(); setView('mercado'); toast('¡Pásele, marchante!','Welcome to the mercado.'); };
+  if($('goIn')) $('goIn').onclick=()=>goInside(Object.keys(DOORS).find(v=>DOORS[v]===id));
   if($('goShop')) $('goShop').onclick=()=>shopGame();
 }
 // Practice starts from the picture alone (Japanese Village build 8): write it, or pick it.
@@ -880,10 +937,15 @@ function practice(id){
       <div class="row">${opts.map(o=>`<button class="choice" lang="es" data-o="${o.id}">${o.es}</button>`).join('')}</div><div class="note" id="note"></div>`,false);
     card.querySelectorAll('[data-o]').forEach(b=>b.onclick=()=>{ if(b.dataset.o===id){ b.classList.add('yes'); speak(w.es); setTimeout(closeSheet,900); } else { b.classList.add('no'); b.disabled=true; speak(wordOf(b.dataset.o).es); } }); };
 }
+// My words: the two courses, unit by unit, with what you know so far.
 $('countPill').onclick=()=>{
-  const ids=WORDS.filter(w=>learned(w.id)); if(!ids.length) return;
-  openSheet(`<div class="ctop"><span class="step">My words · ${ids.length}</span>${closeBtn}</div>
-    <div class="wordlist">${ids.map(w=>`<button data-w="${w.id}"><span lang="es">${w.es}</span><small>${isDue(w.id)?'needs mending':'in the village'}</small></button>`).join('')}</div>`,false);
+  const n=WORDS.filter(w=>learned(w.id)).length; if(!n) return;
+  const html=[101,102].map(c=>{ const us=UNITS.filter(u=>u.c===c), all=WORDS.filter(w=>unitOf(w).c===c), got=all.filter(w=>learned(w.id)).length;
+    return `<div style="font-weight:800;font-size:19px;margin-top:6px">Spanish ${c} <small style="color:var(--soft);font-weight:700">${got} of ${all.length}</small></div>`
+      + us.map(u=>{ const ws=WORDS.filter(w=>w.u===u.id), k=ws.filter(w=>learned(w.id));
+        return `<div style="display:flex;justify-content:space-between;color:var(--soft);font-weight:700;font-size:14px;margin-top:4px"><span>${u.id}. <span lang="es">${u.es}</span> · ${u.en}</span><span>${k.length}/${ws.length}</span></div>`
+          + k.map(w=>`<button data-w="${w.id}"><span lang="es">${w.es}</span><small>${isDue(w.id)?'needs mending':''}</small></button>`).join(''); }).join(''); }).join('');
+  openSheet(`<div class="ctop"><span class="step">My words · ${n} of ${WORDS.length}</span>${closeBtn}</div><div class="wordlist">${html}</div>`,false);
   card.querySelectorAll('[data-w]').forEach(b=>b.onclick=()=>{ const id=b.dataset.w; scrollToThing(id); isDue(id)?openRepair(id):openInfo(id); });
 };
 $('menuBtn').onclick=()=>{
@@ -893,6 +955,7 @@ $('menuBtn').onclick=()=>{
     <button class="big alt" id="restoreBtn">Restore from a backup</button>
     <button class="big alt" id="wearBtn">Wear something down now (for testing)</button>
     <button class="big alt" id="pesoBtn">Add 50 pesos (for testing)</button>
+    <button class="big alt" id="skipBtn">Learn the next 10 words (for testing)</button>
     <button class="big alt" id="resetBtn" style="background:#f7d6d0">Start over</button>
     <div id="menuMore"></div>`,false);
   $('backupBtn').onclick=()=>{ $('menuMore').innerHTML=`<textarea readonly id="bk">${JSON.stringify(S)}</textarea>`; const t=$('bk'); t.select(); try{ navigator.clipboard&&navigator.clipboard.writeText(t.value); toast('','Backup copied.'); }catch(e){} };
@@ -900,13 +963,14 @@ $('menuBtn').onclick=()=>{
     $('rsGo').onclick=()=>{ try{ const d=JSON.parse($('rs').value); if(!d||typeof d.words!=='object') throw 0; S=d; if(!S.seen) S.seen={}; if(typeof S.pesos!=='number') S.pesos=0; save(); closeSheet(); render(); toast('','Village restored.'); }catch(e){ toast('','That backup could not be read.'); } }; };
   $('wearBtn').onclick=()=>{ const ids=Object.keys(S.words).filter(id=>!isDue(id)); if(!ids.length){ toast('','Learn a word first.'); return; } const id=ids[Math.floor(Math.random()*ids.length)]; S.words[id].due=now()-1000; save(); closeSheet(); render(); scrollToThing(id); };
   $('pesoBtn').onclick=()=>{ S.pesos+=50; save(); hud(); toast('','+$50 pesos.'); };
+  $('skipBtn').onclick=()=>{ let k=0, w; while(k<10&&(w=nextWord())){ learn(w.id); if(w.id==='peso') S.pesos+=50; k++; } save(); closeSheet(); render(); toast('',`${k} words learned.`); };
   $('resetBtn').onclick=()=>{ $('menuMore').innerHTML=`<div class="note warm">This empties the village and forgets every word.</div><button class="big" id="resetGo" style="width:100%;background:#f7a8a0">Yes, start over</button>`;
     $('resetGo').onclick=()=>{ S=fresh(); save(); closeSheet(); view='colonia'; render(); }; };
 };
 
 /* ============ START ============ */
 load(); render();
-requestAnimationFrame(()=>{ const st=$('stage'); st.scrollLeft=(st.scrollWidth-st.clientWidth)/2; });
+requestAnimationFrame(()=>{ const st=$('stage'), [x0,x1]=viewBox(); st.scrollLeft=Math.max(0,(750-x0)*$('village').clientWidth/(x1-x0)-st.clientWidth/2); });
 // Mark tags as seen each time the village is opened, so names fade after a few visits.
 for(const id of Object.keys(S.words)) S.seen[id]=(S.seen[id]||0)+.34; save();
 setInterval(()=>{ if(!sheet.classList.contains('open')) render(); },60e3);
